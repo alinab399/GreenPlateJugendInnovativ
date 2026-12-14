@@ -33,7 +33,11 @@ public partial class MainPage : ContentPage
 
         try
         {
-            var response = await client.PostAsJsonAsync("login", (password, email));
+            var response = await client.PostAsJsonAsync("login", new
+            {
+                Email = email,
+                Password = password
+            });
 
             if (!response.IsSuccessStatusCode)
             {
