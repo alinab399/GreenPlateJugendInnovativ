@@ -2,63 +2,66 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="GreenPlate.MainPage">
-
-    <ScrollView>
+    <ContentPage.Resources>
+        <x:Double x:Key="PageFontSize">16</x:Double>
+    </ContentPage.Resources>
+    
+    <ScrollView Background="#e9F8FF">
         <VerticalStackLayout
             Padding="30,0"
             Spacing="25">
-            
-            
-            <Image
-                Source="dotnet_bot.png"
-                HeightRequest="185"
-                Aspect="AspectFit"
-                SemanticProperties.Description="dot net bot in a submarine number ten" />
 
-            
             <Label
-                Text="GreenPLate"
+                Text="GreenPlate" HorizontalTextAlignment="Center"
                 Style="{StaticResource Headline}"
-                SemanticProperties.HeadingLevel="Level1" />
+                SemanticProperties.HeadingLevel="Level1"
+                FontSize="{StaticResource PageFontSize}"/>
 
             
             <VerticalStackLayout Background="AliceBlue">
                 <Label HorizontalTextAlignment="Center"
-                       Padding="5" Margin="5">
+                       Padding="5" Margin="5"
+                       FontSize="{StaticResource PageFontSize}">
                     Login
                 </Label>
-                
 
-                <Label Text="E-Mail" Margin="5"/>
-                <Border Margin="5">
-                    <Entry x:Name="EmailEntry"
+
+                <Label Text="E-Mail" Margin="10" 
+                       MaximumWidthRequest="800" HorizontalOptions="Fill"
+                       FontSize="{StaticResource PageFontSize}"/>
+                <Border Margin="5" MaximumWidthRequest="800" HorizontalOptions="Fill">
+                    <Entry x:Name="EmailEntry" 
                        Placeholder="name@beispiel.de"
-                       Keyboard="Email" />
+                       Keyboard="Email"
+                       FontSize="{StaticResource PageFontSize}"/>
                 </Border>
 
-                
-                <Label Text="Password" Margin="5"/>
-                <Border Margin="5">
-                    <Entry x:Name="PasswordEntry" Placeholder="Passwort" IsPassword="True"/>
+
+                <Label Text="Password" Margin="10"
+                       MaximumWidthRequest="800" HorizontalOptions="Fill"
+                       FontSize="{StaticResource PageFontSize}"/>
+                <Border Margin="5" MaximumWidthRequest="800" HorizontalOptions="Fill">
+                    <Entry x:Name="PasswordEntry"
+                           Placeholder="Passwort"
+                           IsPassword="True"
+                           FontSize="{StaticResource PageFontSize}"/>
                 </Border>
 
                 
                 <Button x:Name="LoginButton"
                     Text="Anmelden"
-                    Margin="0,10,0,0" />
+                    Margin="0,10,0,0" 
+                    MaximumWidthRequest="650" HorizontalOptions="Fill"
+                        FontSize="{StaticResource PageFontSize}"/>
+
+                
+                <Button Text="Zur App (Nur für die Entwicklung)"
+                    Clicked="OnZurNeuenSeiteClicked" Margin="0, 10, 0, 0" 
+                    MaximumWidthRequest="650" HorizontalOptions="Fill"
+                        FontSize="{StaticResource PageFontSize}"/>
+                
             </VerticalStackLayout>
             
-
-            <Button
-                x:Name="CounterBtn"
-                Text="Click me!" 
-                SemanticProperties.Hint="Counts the number of times you click"
-                Clicked="OnCounterClicked"
-                HorizontalOptions="Fill" />
-            
-
-            <Button Text="Zur App (Nur für die Entwicklung)"
-                Clicked="OnZurNeuenSeiteClicked" />
         </VerticalStackLayout>
     </ScrollView>
 
