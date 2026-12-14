@@ -5,9 +5,16 @@ namespace GreenPlate;
 public partial class MainPage : ContentPage
 {
     int count = 0;
+    // FastAPI-Backend (uvicorn) läuft standardmäßig auf Port 8000.
+    // Der Android-Emulator erreicht den PC über 10.0.2.2 statt localhost.
+    private static readonly string BackendUrl =
+        DeviceInfo.Platform == DevicePlatform.Android
+            ? "http://10.0.2.2:8000/"
+            : "http://localhost:8000/";
+
     private static readonly HttpClient client = new()
     {
-        BaseAddress = new Uri("http://localhost:8080"),
+        BaseAddress = new Uri(BackendUrl),
         Timeout = TimeSpan.FromSeconds(15),
     };
 
@@ -25,7 +32,7 @@ public partial class MainPage : ContentPage
 
         if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password))
         {
-            await DisplayAlert("Failure", "Please type in your email and the associated password", "Ok");
+            await DisplayAlertAsync("Failure", "Please type in your email and the associated password", "Ok");
             return;
         }
 
@@ -33,15 +40,22 @@ public partial class MainPage : ContentPage
 
         try
         {
+            // Entspricht dem Backend-Modell LoginRequest { email, password }
             var response = await client.PostAsJsonAsync("login", new
             {
-                Email = email,
-                Password = password
+                email = email.Trim(),
+                password = password
             });
+
+            if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+            {
+                await DisplayAlertAsync("Failure", "Password or Email are false", "Ok");
+                return;
+            }
 
             if (!response.IsSuccessStatusCode)
             {
-                await DisplayAlert("Failure", "Password or Email are false", "Ok");
+                await DisplayAlertAsync("Failure", $"Server error ({(int)response.StatusCode})", "Ok");
                 return;
             }
 
@@ -50,7 +64,7 @@ public partial class MainPage : ContentPage
 
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
-            DisplayAlert("Failure", "Server could not be reached", "Ok");
+            await DisplayAlertAsync("Failure", $"Server could not be reached ({BackendUrl})", "Ok");
         }
 
         finally
