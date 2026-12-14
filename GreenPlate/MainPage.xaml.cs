@@ -16,6 +16,12 @@ public partial class MainPage : ContentPage
 
         InitializeComponent();
         LoginButton.Clicked += OnLoginClicked;
+        RegistrateButton.Clicked += OnRegistrateClicked;
+    }
+
+    private async void OnRegistrateClicked(object? sender, EventArgs e)
+    {
+        await Shell.Current.GoToAsync(nameof(RegistrateWindow));
     }
 
     private async void OnLoginClicked(object? sender, EventArgs e)
