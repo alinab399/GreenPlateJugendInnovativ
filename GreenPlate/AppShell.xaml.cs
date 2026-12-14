@@ -8,5 +8,6 @@ public partial class AppShell : Shell
 
 
         Routing.RegisterRoute(nameof(NewPage1), typeof(NewPage1));
+        Routing.RegisterRoute(nameof(RegisterPage), typeof(RegisterPage));
     }
 }
