@@ -22,7 +22,7 @@
                 SemanticProperties.HeadingLevel="Level1" />
 
             
-            <VerticalStackLayout Background="AliceBlue">
+            <VerticalStackLayout>
                 <Label HorizontalTextAlignment="Center"
                        Padding="5" Margin="5">
                     Login
