@@ -1,19 +1,12 @@
-﻿using System.Net.Http.Json;
+﻿using System.Net;
+using System.Net.Http.Json;
 
 namespace GreenPlate;
 
 public partial class MainPage : ContentPage
 {
-    int count = 0;
-    private static readonly HttpClient client = new()
-    {
-        BaseAddress = new Uri("http://localhost:8080"),
-        Timeout = TimeSpan.FromSeconds(15),
-    };
-
     public MainPage()
     {
-
         InitializeComponent();
         LoginButton.Clicked += OnLoginClicked;
         RegistrateButton.Clicked += OnRegistrateClicked;
@@ -26,12 +19,12 @@ public partial class MainPage : ContentPage
 
     private async void OnLoginClicked(object? sender, EventArgs e)
     {
-        string email = EmailEntry.Text;
-        string password = PasswordEntry.Text;
+        string? email = EmailEntry.Text;
+        string? password = PasswordEntry.Text;
 
-        if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password))
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrEmpty(password))
         {
-            await DisplayAlert("Failure", "Please type in your email and the associated password", "Ok");
+            await DisplayAlertAsync("Failure", "Please type in your email and the associated password", "Ok");
             return;
         }
 
@@ -39,33 +32,49 @@ public partial class MainPage : ContentPage
 
         try
         {
-            var response = await client.PostAsJsonAsync("login", new
-            {
-                Email = email,
-                Password = password
-            });
+            var response = await ApiClient.LoginAsync(email, password);
 
-            if (!response.IsSuccessStatusCode)
+            if (response.StatusCode == HttpStatusCode.Unauthorized)
             {
-                await DisplayAlert("Failure", "Password or Email are false", "Ok");
+                await DisplayAlertAsync("Failure", "Password or Email are false", "Ok");
                 return;
             }
 
+            if (!response.IsSuccessStatusCode)
+            {
+                await DisplayAlertAsync("Failure", $"Server error ({(int)response.StatusCode})", "Ok");
+                return;
+            }
+
+            // Backend liefert { token, role, expires_in }
+            var login = await response.Content.ReadFromJsonAsync<LoginResponse>();
+            if (login is null || string.IsNullOrEmpty(login.Token))
+            {
+                await DisplayAlertAsync("Failure", "Invalid response from server", "Ok");
+                return;
+            }
+
+            ApiClient.SetSession(login);
+            PasswordEntry.Text = string.Empty;
+
             await Shell.Current.GoToAsync(nameof(NewPage1));
         }
-
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
-            DisplayAlert("Failure", "Server could not be reached", "Ok");
+            await DisplayAlertAsync("Failure", $"Server could not be reached ({ApiClient.BackendUrl})", "Ok");
         }
-
         finally
         {
             LoginButton.IsEnabled = true;
         }
     }
 
-    private async void OnZurNeuenSeiteClicked(object sender, EventArgs e)
+    private async void OnRegisterClicked(object? sender, EventArgs e)
+    {
+        await Shell.Current.GoToAsync(nameof(RegisterPage));
+    }
+
+    private async void OnZurNeuenSeiteClicked(object? sender, EventArgs e)
     {
         await Shell.Current.GoToAsync(nameof(NewPage1));
     }

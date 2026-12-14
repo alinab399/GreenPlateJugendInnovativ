@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="GreenPlate.RegisterPage"
+             Title="Registrieren"
+             BackgroundColor="Black">
+    <ContentPage.Resources>
+        <x:Double x:Key="PageFontSize">16</x:Double>
+
+        <Style TargetType="Label">
+            <Setter Property="TextColor" Value="White" />
+        </Style>
+        <Style TargetType="Entry">
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="PlaceholderColor" Value="Gray" />
+            <Setter Property="BackgroundColor" Value="Black" />
+        </Style>
+        <Style TargetType="Border">
+            <Setter Property="Stroke" Value="#555555" />
+            <Setter Property="BackgroundColor" Value="Black" />
+        </Style>
+    </ContentPage.Resources>
+
+    <ScrollView BackgroundColor="Black">
+        <VerticalStackLayout Padding="30,0" Spacing="25">
+
+            <Label Text="GreenPlate" HorizontalTextAlignment="Center"
+                   Style="{StaticResource Headline}"
+                   TextColor="White"
+                   SemanticProperties.HeadingLevel="Level1"
+                   FontSize="{StaticResource PageFontSize}"/>
+
+            <VerticalStackLayout>
+                <Label Text="Registrieren" HorizontalTextAlignment="Center"
+                       Padding="5" Margin="5"
+                       FontSize="{StaticResource PageFontSize}"/>
+
+                <Label Text="E-Mail" Margin="10"
+                       MaximumWidthRequest="800" HorizontalOptions="Fill"
+                       FontSize="{StaticResource PageFontSize}"/>
+                <Border Margin="5" MaximumWidthRequest="800" HorizontalOptions="Fill">
+                    <Entry x:Name="EmailEntry"
+                           Placeholder="name@beispiel.de"
+                           Keyboard="Email"
+                           FontSize="{StaticResource PageFontSize}"/>
+                </Border>
+
+                <Label Text="Passwort" Margin="10"
+                       MaximumWidthRequest="800" HorizontalOptions="Fill"
+                       FontSize="{StaticResource PageFontSize}"/>
+                <Border Margin="5" MaximumWidthRequest="800" HorizontalOptions="Fill">
+                    <Entry x:Name="PasswordEntry"
+                           Placeholder="Passwort"
+                           IsPassword="True"
+                           FontSize="{StaticResource PageFontSize}"/>
+                </Border>
+
+                <Label Text="Passwort wiederholen" Margin="10"
+                       MaximumWidthRequest="800" HorizontalOptions="Fill"
+                       FontSize="{StaticResource PageFontSize}"/>
+                <Border Margin="5" MaximumWidthRequest="800" HorizontalOptions="Fill">
+                    <Entry x:Name="ConfirmPasswordEntry"
+                           Placeholder="Passwort wiederholen"
+                           IsPassword="True"
+                           FontSize="{StaticResource PageFontSize}"/>
+                </Border>
+
+                <Label Text="Mind. 8 Zeichen, Groß- und Kleinbuchstaben, eine Zahl und ein Sonderzeichen."
+                       TextColor="Gray" Margin="10"
+                       MaximumWidthRequest="800" HorizontalOptions="Fill"
+                       FontSize="13"/>
+
+                <Button x:Name="RegisterButton"
+                        Text="Registrieren"
+                        Clicked="OnRegisterClicked"
+                        Margin="0,10,0,0"
+                        MaximumWidthRequest="650" HorizontalOptions="Fill"
+                        FontSize="{StaticResource PageFontSize}"/>
+
+                <Button Text="Zurück zum Login"
+                        Clicked="OnBackClicked"
+                        Margin="0,10,0,0"
+                        MaximumWidthRequest="650" HorizontalOptions="Fill"
+                        FontSize="{StaticResource PageFontSize}"/>
+            </VerticalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
