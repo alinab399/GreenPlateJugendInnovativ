@@ -1,8 +1,17 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
+<<<<<<< HEAD
+<ContentPage 
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="GreenPlate.MainPage">
+   
+    
+=======
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="GreenPlate.MainPage"
              BackgroundColor="Black">
+>>>>>>> 508fff25981e2893009456534599558d836a0049
     <ContentPage.Resources>
         <x:Double x:Key="PageFontSize">16</x:Double>
 
@@ -20,8 +29,14 @@
             <Setter Property="BackgroundColor" Value="Black" />
         </Style>
     </ContentPage.Resources>
+<<<<<<< HEAD
+    
+    
+    <ScrollView Background="#e9F8FF">
+=======
 
     <ScrollView BackgroundColor="Black">
+>>>>>>> 508fff25981e2893009456534599558d836a0049
         <VerticalStackLayout
             Padding="30,0"
             Spacing="25">
@@ -70,6 +85,21 @@
                     MaximumWidthRequest="650" HorizontalOptions="Fill"
                         FontSize="{StaticResource PageFontSize}"/>
 
+<<<<<<< HEAD
+                
+                <Button Text="Registrieren" x:Name="RegistrateButton"
+                        Margin="0,10,0,0" 
+                        MaximumWidthRequest="650" HorizontalOptions="Fill"
+                        FontSize="{StaticResource PageFontSize}"/>
+                
+                
+                <Button Text="Zur App (Nur für die Entwicklung)"
+                    Clicked="OnZurNeuenSeiteClicked" Margin="0,10,0,0" 
+                    MaximumWidthRequest="650" HorizontalOptions="Fill"
+                        FontSize="{StaticResource PageFontSize}"/>
+                
+                
+=======
                 <Button x:Name="RegisterButton"
                     Text="Registrieren"
                     Clicked="OnRegisterClicked"
@@ -83,9 +113,11 @@
                     MaximumWidthRequest="650" HorizontalOptions="Fill"
                         FontSize="{StaticResource PageFontSize}"/>
 
+>>>>>>> 508fff25981e2893009456534599558d836a0049
             </VerticalStackLayout>
 
         </VerticalStackLayout>
+        
     </ScrollView>
 
 </ContentPage>

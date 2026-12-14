@@ -9,6 +9,12 @@ public partial class MainPage : ContentPage
     {
         InitializeComponent();
         LoginButton.Clicked += OnLoginClicked;
+        RegistrateButton.Clicked += OnRegistrateClicked;
+    }
+
+    private async void OnRegistrateClicked(object? sender, EventArgs e)
+    {
+        await Shell.Current.GoToAsync(nameof(RegistrateWindow));
     }
 
     // Beim Öffnen: gespeicherte Session prüfen und ggf. direkt weiterleiten.
