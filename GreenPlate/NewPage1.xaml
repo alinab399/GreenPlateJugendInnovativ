@@ -1,13 +1,76 @@
+<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage x:Class="GreenPlate.NewPage1"
              xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             Title="NewPage1">
-    <VerticalStackLayout>
-        <Label 
-            Text="Welcome to .NET MAUI!"
-            VerticalOptions="Center" 
-            HorizontalOptions="Center" />
-        
-        
-    </VerticalStackLayout>
+             Title="GreenPlate"
+             BackgroundColor="Black">
+    <ContentPage.Resources>
+        <x:Double x:Key="PageFontSize">16</x:Double>
+
+        <Style TargetType="Label">
+            <Setter Property="TextColor" Value="White" />
+        </Style>
+    </ContentPage.Resources>
+
+    <ScrollView BackgroundColor="Black">
+        <VerticalStackLayout Padding="30,20" Spacing="15">
+
+            <Label Text="Willkommen bei GreenPlate"
+                   HorizontalTextAlignment="Center"
+                   FontSize="22"/>
+
+            <!-- Daten von GET /me -->
+            <Label x:Name="EmailLabel"
+                   Text="Lade Benutzerdaten..."
+                   HorizontalTextAlignment="Center"
+                   FontSize="{StaticResource PageFontSize}"/>
+            <Label x:Name="RoleLabel"
+                   HorizontalTextAlignment="Center"
+                   TextColor="Gray"
+                   FontSize="{StaticResource PageFontSize}"/>
+            <Label x:Name="ExpiresLabel"
+                   HorizontalTextAlignment="Center"
+                   TextColor="Gray"
+                   FontSize="13"/>
+
+            <!-- Bereich je nach Rolle (nur einer ist sichtbar) -->
+            <Border x:Name="StudentArea" IsVisible="False"
+                    Stroke="#555555" Padding="15" MaximumWidthRequest="650">
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="Schülerbereich" FontSize="18"/>
+                    <Label Text="Hier kommen später die Funktionen für Schüler/innen hin."
+                           TextColor="Gray" FontSize="14"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border x:Name="CanteenArea" IsVisible="False"
+                    Stroke="#555555" Padding="15" MaximumWidthRequest="650">
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="Kantinenbereich" FontSize="18"/>
+                    <Label Text="Hier kommen später die Funktionen für die Kantine hin."
+                           TextColor="Gray" FontSize="14"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- GET /student/check bzw. /canteen/check -->
+            <Button x:Name="CheckAccessButton"
+                    Text="Zugang prüfen"
+                    Clicked="OnCheckAccessClicked"
+                    Margin="0,10,0,0"
+                    MaximumWidthRequest="650" HorizontalOptions="Fill"
+                    FontSize="{StaticResource PageFontSize}"/>
+            <Label x:Name="AccessLabel"
+                   HorizontalTextAlignment="Center"
+                   FontSize="{StaticResource PageFontSize}"/>
+
+            <!-- POST /logout -->
+            <Button x:Name="LogoutButton"
+                    Text="Abmelden"
+                    Clicked="OnLogoutClicked"
+                    Margin="0,10,0,0"
+                    MaximumWidthRequest="650" HorizontalOptions="Fill"
+                    FontSize="{StaticResource PageFontSize}"/>
+
+        </VerticalStackLayout>
+    </ScrollView>
 </ContentPage>

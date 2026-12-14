@@ -3,6 +3,30 @@
   "WorkspaceRootPath": "C:\\Users\\Alina\\Schule\\JugendInnovativ\\Frontend\\GreenPlateJugendInnovativ\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{0A1E8557-B05C-4ED2-B87F-E85FB83A5FD0}|GreenPlate\\GreenPlate.csproj|c:\\users\\alina\\schule\\jugendinnovativ\\frontend\\greenplatejugendinnovativ\\greenplate\\registerpage.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{0A1E8557-B05C-4ED2-B87F-E85FB83A5FD0}|GreenPlate\\GreenPlate.csproj|solutionrelative:greenplate\\registerpage.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{0A1E8557-B05C-4ED2-B87F-E85FB83A5FD0}|GreenPlate\\GreenPlate.csproj|c:\\users\\alina\\schule\\jugendinnovativ\\frontend\\greenplatejugendinnovativ\\greenplate\\registerpage.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
+      "RelativeMoniker": "D:0:0:{0A1E8557-B05C-4ED2-B87F-E85FB83A5FD0}|GreenPlate\\GreenPlate.csproj|solutionrelative:greenplate\\registerpage.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{0A1E8557-B05C-4ED2-B87F-E85FB83A5FD0}|GreenPlate\\GreenPlate.csproj|c:\\users\\alina\\schule\\jugendinnovativ\\frontend\\greenplatejugendinnovativ\\greenplate\\newpage1.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
+      "RelativeMoniker": "D:0:0:{0A1E8557-B05C-4ED2-B87F-E85FB83A5FD0}|GreenPlate\\GreenPlate.csproj|solutionrelative:greenplate\\newpage1.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{0A1E8557-B05C-4ED2-B87F-E85FB83A5FD0}|GreenPlate\\GreenPlate.csproj|c:\\users\\alina\\schule\\jugendinnovativ\\frontend\\greenplatejugendinnovativ\\greenplate\\newpage1.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{0A1E8557-B05C-4ED2-B87F-E85FB83A5FD0}|GreenPlate\\GreenPlate.csproj|solutionrelative:greenplate\\newpage1.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{0A1E8557-B05C-4ED2-B87F-E85FB83A5FD0}|GreenPlate\\GreenPlate.csproj|c:\\users\\alina\\schule\\jugendinnovativ\\frontend\\greenplatejugendinnovativ\\greenplate\\apiclient.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{0A1E8557-B05C-4ED2-B87F-E85FB83A5FD0}|GreenPlate\\GreenPlate.csproj|solutionrelative:greenplate\\apiclient.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{0A1E8557-B05C-4ED2-B87F-E85FB83A5FD0}|GreenPlate\\GreenPlate.csproj|c:\\users\\alina\\schule\\jugendinnovativ\\frontend\\greenplatejugendinnovativ\\greenplate\\mauiprogram.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{0A1E8557-B05C-4ED2-B87F-E85FB83A5FD0}|GreenPlate\\GreenPlate.csproj|solutionrelative:greenplate\\mauiprogram.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{0A1E8557-B05C-4ED2-B87F-E85FB83A5FD0}|GreenPlate\\GreenPlate.csproj|c:\\users\\alina\\schule\\jugendinnovativ\\frontend\\greenplatejugendinnovativ\\greenplate\\mainpage.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{0A1E8557-B05C-4ED2-B87F-E85FB83A5FD0}|GreenPlate\\GreenPlate.csproj|solutionrelative:greenplate\\mainpage.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
@@ -14,7 +38,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 9,
+          "SelectedChildIndex": 7,
           "Children": [
             {
               "$type": "Bookmark",
@@ -38,14 +62,6 @@
             },
             {
               "$type": "Bookmark",
-              "Name": "ST:128:0:{1fc202d4-d401-403c-9834-5b218574bb67}"
-            },
-            {
-              "$type": "Bookmark",
-              "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"
-            },
-            {
-              "$type": "Bookmark",
               "Name": "ST:0:0:{aa2115a1-9712-457b-9047-dbb71ca2cdd2}"
             },
             {
@@ -55,12 +71,96 @@
             {
               "$type": "Document",
               "DocumentIndex": 0,
+              "Title": "RegisterPage.xaml.cs",
+              "DocumentMoniker": "C:\\Users\\Alina\\Schule\\JugendInnovativ\\Frontend\\GreenPlateJugendInnovativ\\GreenPlate\\RegisterPage.xaml.cs",
+              "RelativeDocumentMoniker": "GreenPlate\\RegisterPage.xaml.cs",
+              "ToolTip": "C:\\Users\\Alina\\Schule\\JugendInnovativ\\Frontend\\GreenPlateJugendInnovativ\\GreenPlate\\RegisterPage.xaml.cs",
+              "RelativeToolTip": "GreenPlate\\RegisterPage.xaml.cs",
+              "ViewState": "AgIAADQAAAAAAAAAAAAkwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-14T08:46:23.829Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "RegisterPage.xaml",
+              "DocumentMoniker": "C:\\Users\\Alina\\Schule\\JugendInnovativ\\Frontend\\GreenPlateJugendInnovativ\\GreenPlate\\RegisterPage.xaml",
+              "RelativeDocumentMoniker": "GreenPlate\\RegisterPage.xaml",
+              "ToolTip": "C:\\Users\\Alina\\Schule\\JugendInnovativ\\Frontend\\GreenPlateJugendInnovativ\\GreenPlate\\RegisterPage.xaml",
+              "RelativeToolTip": "GreenPlate\\RegisterPage.xaml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABMAAAA7AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
+              "WhenOpened": "2026-12-14T08:46:21.493Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "ApiClient.cs",
+              "DocumentMoniker": "C:\\Users\\Alina\\Schule\\JugendInnovativ\\Frontend\\GreenPlateJugendInnovativ\\GreenPlate\\ApiClient.cs",
+              "RelativeDocumentMoniker": "GreenPlate\\ApiClient.cs",
+              "ToolTip": "C:\\Users\\Alina\\Schule\\JugendInnovativ\\Frontend\\GreenPlateJugendInnovativ\\GreenPlate\\ApiClient.cs",
+              "RelativeToolTip": "GreenPlate\\ApiClient.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-14T08:46:02.529Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "MauiProgram.cs",
+              "DocumentMoniker": "C:\\Users\\Alina\\Schule\\JugendInnovativ\\Frontend\\GreenPlateJugendInnovativ\\GreenPlate\\MauiProgram.cs",
+              "RelativeDocumentMoniker": "GreenPlate\\MauiProgram.cs",
+              "ToolTip": "C:\\Users\\Alina\\Schule\\JugendInnovativ\\Frontend\\GreenPlateJugendInnovativ\\GreenPlate\\MauiProgram.cs",
+              "RelativeToolTip": "GreenPlate\\MauiProgram.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-14T08:45:57.402Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "NewPage1.xaml",
+              "DocumentMoniker": "C:\\Users\\Alina\\Schule\\JugendInnovativ\\Frontend\\GreenPlateJugendInnovativ\\GreenPlate\\NewPage1.xaml",
+              "RelativeDocumentMoniker": "GreenPlate\\NewPage1.xaml",
+              "ToolTip": "C:\\Users\\Alina\\Schule\\JugendInnovativ\\Frontend\\GreenPlateJugendInnovativ\\GreenPlate\\NewPage1.xaml",
+              "RelativeToolTip": "GreenPlate\\NewPage1.xaml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
+              "WhenOpened": "2026-12-14T08:45:41.007Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "NewPage1.xaml.cs",
+              "DocumentMoniker": "C:\\Users\\Alina\\Schule\\JugendInnovativ\\Frontend\\GreenPlateJugendInnovativ\\GreenPlate\\NewPage1.xaml.cs",
+              "RelativeDocumentMoniker": "GreenPlate\\NewPage1.xaml.cs",
+              "ToolTip": "C:\\Users\\Alina\\Schule\\JugendInnovativ\\Frontend\\GreenPlateJugendInnovativ\\GreenPlate\\NewPage1.xaml.cs",
+              "RelativeToolTip": "GreenPlate\\NewPage1.xaml.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-14T08:45:39.761Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
               "Title": "MainPage.xaml.cs",
               "DocumentMoniker": "C:\\Users\\Alina\\Schule\\JugendInnovativ\\Frontend\\GreenPlateJugendInnovativ\\GreenPlate\\MainPage.xaml.cs",
               "RelativeDocumentMoniker": "GreenPlate\\MainPage.xaml.cs",
               "ToolTip": "C:\\Users\\Alina\\Schule\\JugendInnovativ\\Frontend\\GreenPlateJugendInnovativ\\GreenPlate\\MainPage.xaml.cs",
               "RelativeToolTip": "GreenPlate\\MainPage.xaml.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAcAAAAVAAAAAAAAAA==",
+              "ViewState": "AgIAAAUAAAAAAAAAAAAxwAcAAAAVAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-12-14T07:40:22.884Z",
               "EditorCaption": "",

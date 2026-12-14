@@ -73,7 +73,7 @@ public partial class RegisterPage : ContentPage
                 var login = await loginResponse.Content.ReadFromJsonAsync<LoginResponse>();
                 if (login is not null && !string.IsNullOrEmpty(login.Token))
                 {
-                    ApiClient.SetSession(login);
+                    await ApiClient.SetSessionAsync(login);
                     await DisplayAlertAsync("Success", "Registration successful", "Ok");
                     await Shell.Current.GoToAsync($"../{nameof(NewPage1)}");
                     return;

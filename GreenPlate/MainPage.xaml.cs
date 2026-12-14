@@ -11,6 +11,33 @@ public partial class MainPage : ContentPage
         LoginButton.Clicked += OnLoginClicked;
     }
 
+    // Beim Öffnen: gespeicherte Session prüfen und ggf. direkt weiterleiten.
+    private bool _checkedSession;
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+
+        if (_checkedSession)
+            return;
+        _checkedSession = true;
+
+        if (!await ApiClient.RestoreSessionAsync())
+            return;
+
+        try
+        {
+            // Token beim Backend überprüfen (GET /me)
+            var me = await ApiClient.GetMeAsync();
+            if (me is not null)
+                await Shell.Current.GoToAsync(nameof(NewPage1));
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        {
+            // Server nicht erreichbar – Login-Seite bleibt offen.
+        }
+    }
+
     private async void OnLoginClicked(object? sender, EventArgs e)
     {
         string? email = EmailEntry.Text;
@@ -48,7 +75,7 @@ public partial class MainPage : ContentPage
                 return;
             }
 
-            ApiClient.SetSession(login);
+            await ApiClient.SetSessionAsync(login);
             PasswordEntry.Text = string.Empty;
 
             await Shell.Current.GoToAsync(nameof(NewPage1));
