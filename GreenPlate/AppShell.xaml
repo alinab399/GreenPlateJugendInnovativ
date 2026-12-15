@@ -8,7 +8,7 @@
 
     <ShellContent
         Title="Home"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
+        ContentTemplate="{DataTemplate local:MainPage}" 
+    Route="MainPage" /> // Bei local: einfach AdminWindow einfügen, damit das AdminWindow direkt geöffnet wird.
 
 </Shell>
