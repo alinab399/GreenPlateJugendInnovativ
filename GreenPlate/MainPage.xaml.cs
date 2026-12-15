@@ -30,7 +30,7 @@ public partial class MainPage : ContentPage
             // Token beim Backend überprüfen (GET /me)
             var me = await ApiClient.GetMeAsync();
             if (me is not null)
-                await Shell.Current.GoToAsync(nameof(NewPage1));
+                await Shell.Current.GoToAsync(StartPageFor(me.Role));
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
@@ -78,7 +78,7 @@ public partial class MainPage : ContentPage
             await ApiClient.SetSessionAsync(login);
             PasswordEntry.Text = string.Empty;
 
-            await Shell.Current.GoToAsync(nameof(NewPage1));
+            await Shell.Current.GoToAsync(StartPageFor(login.Role));
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
@@ -89,6 +89,10 @@ public partial class MainPage : ContentPage
             LoginButton.IsEnabled = true;
         }
     }
+
+    // Schüler/innen sehen direkt den Speiseplan, alle anderen die Startseite.
+    private static string StartPageFor(string role) =>
+        role == "student" ? nameof(OrderPage) : nameof(NewPage1);
 
     private async void OnRegisterClicked(object? sender, EventArgs e)
     {

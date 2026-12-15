@@ -99,6 +99,12 @@ public partial class NewPage1 : ContentPage
         }
     }
 
+    private async void OnOrderClicked(object? sender, EventArgs e) =>
+        await Shell.Current.GoToAsync(nameof(OrderPage));
+
+    private async void OnKitchenClicked(object? sender, EventArgs e) =>
+        await Shell.Current.GoToAsync(nameof(KitchenPage));
+
     // POST /logout
     private async void OnLogoutClicked(object? sender, EventArgs e)
     {

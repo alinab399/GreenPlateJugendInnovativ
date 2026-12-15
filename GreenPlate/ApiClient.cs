@@ -57,8 +57,12 @@ public static class ApiClient
         }
 
         response.EnsureSuccessStatusCode();
-        return await response.Content.ReadFromJsonAsync<UserInfo>();
+        CurrentUser = await response.Content.ReadFromJsonAsync<UserInfo>();
+        return CurrentUser;
     }
+
+    // Zuletzt von GET /me geladener Benutzer (z.B. für Bestellungen).
+    public static UserInfo? CurrentUser { get; private set; }
 
     // GET /student/check bzw. /canteen/check je nach Rolle.
     public static Task<HttpResponseMessage> CheckRoleAccessAsync(string role) =>
@@ -143,6 +147,7 @@ public static class ApiClient
         Token = null;
         Role = null;
         ExpiresAt = null;
+        CurrentUser = null;
         Http.DefaultRequestHeaders.Authorization = null;
 
         try

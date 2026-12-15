@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="GreenPlate.KitchenPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:GreenPlate"
+             Title="Küchenansicht"
+             BackgroundColor="Black">
+    <ContentPage.Resources>
+        <Style TargetType="Label">
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="FontSize" Value="15" />
+        </Style>
+        <Style x:Key="HeaderCell" TargetType="Label">
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Padding" Value="8,6" />
+        </Style>
+        <Style x:Key="Cell" TargetType="Label">
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Padding" Value="8,6" />
+            <Setter Property="VerticalTextAlignment" Value="Center" />
+        </Style>
+    </ContentPage.Resources>
+
+    <ScrollView BackgroundColor="Black">
+        <VerticalStackLayout Padding="20" Spacing="15" MaximumWidthRequest="1000">
+
+            <Label Text="Bestellungen" FontSize="22" HorizontalTextAlignment="Center" />
+            <Label x:Name="StatusLabel" TextColor="Gray" HorizontalTextAlignment="Center" />
+
+            <!-- Zusammenfassung: Portionen pro Gericht -->
+            <Label x:Name="SummaryLabel" TextColor="Gray" FontSize="14" />
+
+            <!-- Tabelle aller Bestellungen -->
+            <Border Stroke="#555555" Padding="0">
+                <VerticalStackLayout>
+                    <Grid ColumnDefinitions="60,*,*,160,180" BackgroundColor="#2E7D32">
+                        <Label Grid.Column="0" Text="Nr." Style="{StaticResource HeaderCell}" />
+                        <Label Grid.Column="1" Text="Schüler/in" Style="{StaticResource HeaderCell}" />
+                        <Label Grid.Column="2" Text="Gericht" Style="{StaticResource HeaderCell}" />
+                        <Label Grid.Column="3" Text="Für Tag" Style="{StaticResource HeaderCell}" />
+                        <Label Grid.Column="4" Text="Bestellt am (Datum/Uhrzeit)" Style="{StaticResource HeaderCell}" />
+                    </Grid>
+
+                    <CollectionView x:Name="OrdersTable" SelectionMode="None">
+                        <CollectionView.EmptyView>
+                            <Label Text="Noch keine Bestellungen." TextColor="Gray" Padding="8,10" />
+                        </CollectionView.EmptyView>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="local:Order">
+                                <Grid ColumnDefinitions="60,*,*,160,180">
+                                    <Label Grid.Column="0" Text="{Binding Id}" Style="{StaticResource Cell}" />
+                                    <Label Grid.Column="1" Text="{Binding StudentName}" Style="{StaticResource Cell}" />
+                                    <Label Grid.Column="2" Text="{Binding DishName}" Style="{StaticResource Cell}" />
+                                    <Label Grid.Column="3" Text="{Binding MealDateText}" Style="{StaticResource Cell}" />
+                                    <Label Grid.Column="4" Text="{Binding OrderedAtText}" Style="{StaticResource Cell}" />
+                                    <BoxView Grid.ColumnSpan="5" HeightRequest="1" Color="#333333"
+                                             VerticalOptions="End" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
