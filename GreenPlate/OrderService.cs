@@ -1,27 +1,24 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json.Serialization;
+
 namespace GreenPlate;
 
-// Bestellungen und Speiseplan.
-// ACHTUNG: Das Backend ist noch nicht fertig – bis dahin arbeitet dieser Service
-// mit Dummy-Daten im Arbeitsspeicher. Später werden die Methoden durch
-// HTTP-Aufrufe über ApiClient ersetzt (z.B. GET /menu, POST /orders, GET /orders).
-// Die Signaturen sind bereits async, damit sich die Seiten dann nicht ändern müssen.
+// Speiseplan und Bestellungen über das FastAPI-Backend.
+// Endpunkte (Backend routers/menu.py, orders.py, canteen.py):
+//   GET  /menu?start_date=&end_date=            -> Gerichte im Zeitraum
+//   POST /orders { meal_id }                    -> Bestellung (nur student)
+//   GET  /orders                                -> eigene Bestellungen (nur student)
+//   GET  /canteen/orders?start_date=&end_date=  -> Bestellzahlen pro Gericht (nur canteen)
 public static class OrderService
 {
-    private static readonly object Lock = new();
-    private static readonly List<Dish> Dishes = new();
-    private static readonly List<Order> Orders = new();
-    private static int _nextOrderId = 1;
-
-    // Wird bei jeder neuen Bestellung ausgelöst -> Küchenansicht aktualisiert sich sofort.
-    // Später: auslösen, wenn das Backend per WebSocket/SignalR eine neue Bestellung meldet.
-    public static event EventHandler<Order>? OrderPlaced;
-
-    static OrderService()
-    {
-        SeedDummyData();
-    }
+    // Wird nach jeder erfolgreichen Bestellung ausgelöst -> offene Küchenansicht lädt neu.
+    // Das Backend hat noch keine Push-Verbindung (WebSocket); sobald es eine gibt,
+    // wird dieses Event von dort ausgelöst.
+    public static event EventHandler? OrdersChanged;
 
     // Bestellt werden kann immer nur für die nächste Woche (Mo–Fr), nicht für die aktuelle.
+    // Gleiche Berechnung wie im Backend (create_meals.py: next_monday).
     public static IReadOnlyList<DateOnly> GetOrderableDays()
     {
         var today = DateOnly.FromDateTime(DateTime.Today);
@@ -32,185 +29,197 @@ public static class OrderService
 
     public static bool IsOrderable(DateOnly date) => GetOrderableDays().Contains(date);
 
-    // Später: GET /menu?date=yyyy-MM-dd
-    public static Task<IReadOnlyList<Dish>> GetDishesAsync(DateOnly date)
+    // GET /menu
+    public static async Task<List<Meal>> GetMenuAsync(DateOnly start, DateOnly end)
     {
-        lock (Lock)
-        {
-            IReadOnlyList<Dish> result = Dishes.Where(d => d.Date == date).ToList();
-            return Task.FromResult(result);
-        }
+        var response = await ApiClient.Http.GetAsync($"menu?start_date={start:yyyy-MM-dd}&end_date={end:yyyy-MM-dd}");
+        await EnsureSuccessAsync(response);
+        return await response.Content.ReadFromJsonAsync<List<Meal>>() ?? [];
     }
 
-    // Später: GET /orders/me
-    public static Task<IReadOnlyList<Order>> GetOrdersOfStudentAsync(string email)
+    // GET /orders – eigene Bestellungen, mit Gericht-Daten ergänzt.
+    // Das Backend liefert nur die meal_id, daher wird der Speiseplan dazu geladen.
+    public static async Task<List<Order>> GetMyOrdersAsync()
     {
-        lock (Lock)
+        var response = await ApiClient.Http.GetAsync("orders");
+        await EnsureSuccessAsync(response);
+        var orders = await response.Content.ReadFromJsonAsync<List<Order>>() ?? [];
+
+        if (orders.Count > 0)
         {
-            IReadOnlyList<Order> result = Orders
-                .Where(o => string.Equals(o.StudentEmail, email, StringComparison.OrdinalIgnoreCase))
-                .OrderBy(o => o.MealDate)
-                .ToList();
-            return Task.FromResult(result);
+            var days = GetOrderableDays();
+            var meals = await GetMenuAsync(DateOnly.FromDateTime(DateTime.Today).AddDays(-60), days[^1]);
+            var byId = meals.ToDictionary(m => m.Id);
+            foreach (var order in orders)
+                order.Meal = byId.GetValueOrDefault(order.MealId);
         }
+
+        return orders;
     }
 
-    // Später: GET /orders (nur Rolle "canteen")
-    public static Task<IReadOnlyList<Order>> GetAllOrdersAsync()
+    // POST /orders
+    public static async Task<OrderResult> PlaceOrderAsync(Meal meal)
     {
-        lock (Lock)
+        if (!IsOrderable(meal.Date))
+            return OrderResult.Fail("Bestellungen sind nur für die nächste Woche möglich.");
+
+        if (meal.IsDeadlinePassed)
+            return OrderResult.Fail("Die Bestellfrist für dieses Gericht ist abgelaufen.");
+
+        // Pro Tag nur eine Bestellung. Das Backend verhindert nur, dass dasselbe Gericht
+        // doppelt bestellt wird – deshalb wird der Tag hier zusätzlich geprüft.
+        var myOrders = await GetMyOrdersAsync();
+        var sameDay = myOrders.FirstOrDefault(o => o.IsActive && o.Meal?.Date == meal.Date);
+        if (sameDay is not null)
+            return OrderResult.Fail(
+                $"Du hast für {meal.Date:dddd, dd.MM.yyyy} bereits „{sameDay.MealName}“ bestellt.");
+
+        var response = await ApiClient.Http.PostAsJsonAsync("orders", new { meal_id = meal.Id });
+
+        if (response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Conflict or HttpStatusCode.Forbidden)
         {
-            IReadOnlyList<Order> result = Orders
-                .OrderBy(o => o.MealDate)
-                .ThenBy(o => o.OrderedAt)
-                .ToList();
-            return Task.FromResult(result);
-        }
-    }
-
-    // Später: POST /orders { dish_id }
-    // Das Backend muss die Doppelbestellung ebenfalls prüfen (z.B. 409 Conflict).
-    public static Task<OrderResult> PlaceOrderAsync(string studentEmail, string studentName, Dish dish)
-    {
-        Order order;
-
-        lock (Lock)
-        {
-            var current = Dishes.FirstOrDefault(d => d.Id == dish.Id);
-            if (current is null || !current.IsAvailable)
-                return Task.FromResult(OrderResult.Fail("Dieses Gericht ist nicht mehr verfügbar."));
-
-            if (!IsOrderable(current.Date))
-                return Task.FromResult(OrderResult.Fail("Bestellungen sind nur für die nächste Woche möglich."));
-
-            bool alreadyOrdered = Orders.Any(o =>
-                o.MealDate == current.Date &&
-                string.Equals(o.StudentEmail, studentEmail, StringComparison.OrdinalIgnoreCase));
-            if (alreadyOrdered)
-                return Task.FromResult(OrderResult.Fail(
-                    $"Du hast für {current.Date:dddd, dd.MM.yyyy} bereits ein Gericht bestellt."));
-
-            order = new Order
+            var detail = await ApiClient.ReadErrorAsync(response);
+            return OrderResult.Fail(detail switch
             {
-                Id = _nextOrderId++,
-                StudentEmail = studentEmail,
-                StudentName = studentName,
-                DishId = current.Id,
-                DishName = current.Name,
-                MealDate = current.Date,
-                OrderedAt = DateTime.Now,
-            };
-            Orders.Add(order);
-            current.RemainingPortions--;
+                "Meal not found" => "Dieses Gericht gibt es nicht mehr.",
+                "Order deadline has expired" => "Die Bestellfrist für dieses Gericht ist abgelaufen.",
+                "Meal already ordered" => "Du hast dieses Gericht bereits bestellt.",
+                "Access denied" => "Nur Schüler/innen können bestellen.",
+                _ => detail ?? $"Bestellung fehlgeschlagen ({(int)response.StatusCode}).",
+            });
         }
 
-        OrderPlaced?.Invoke(null, order);
-        return Task.FromResult(OrderResult.Ok(order));
+        await EnsureSuccessAsync(response);
+
+        var order = await response.Content.ReadFromJsonAsync<Order>();
+        if (order is null)
+            return OrderResult.Fail("Ungültige Antwort vom Server.");
+
+        order.Meal = meal;
+        OrdersChanged?.Invoke(null, EventArgs.Empty);
+        return OrderResult.Ok(order);
     }
 
-    // Aus "max.mustermann@schule.at" wird "Max Mustermann".
-    // Später liefert das Backend den echten Namen über GET /me.
-    public static string NameFromEmail(string email)
+    // GET /canteen/orders – Bestellzahlen pro Gericht für die Küche
+    public static async Task<List<MealOrderSummary>> GetOrderSummaryAsync(DateOnly start, DateOnly end)
     {
-        var local = email.Split('@')[0];
-        var parts = local.Split('.', '_', '-')
-            .Where(p => p.Length > 0)
-            .Select(p => char.ToUpper(p[0]) + p[1..]);
-        var name = string.Join(" ", parts);
-        return string.IsNullOrWhiteSpace(name) ? email : name;
+        var response = await ApiClient.Http.GetAsync(
+            $"canteen/orders?start_date={start:yyyy-MM-dd}&end_date={end:yyyy-MM-dd}");
+        await EnsureSuccessAsync(response);
+        return await response.Content.ReadFromJsonAsync<List<MealOrderSummary>>() ?? [];
     }
 
-    // ---------- Dummy-Daten ----------
-
-    private static void SeedDummyData()
+    // 401 -> Session abgelaufen, sonst Fehler bei allem außer 2xx
+    private static async Task EnsureSuccessAsync(HttpResponseMessage response)
     {
-        var menu = new (string Name, string Description, bool Vegetarian)[]
+        if (response.StatusCode == HttpStatusCode.Unauthorized)
         {
-            ("Gemüselasagne", "mit Blattsalat", true),
-            ("Wiener Schnitzel", "mit Petersilkartoffeln", false),
-            ("Linsencurry", "mit Basmatireis", true),
-            ("Hühnerreis", "mit Erbsen und Karotten", false),
-            ("Käsespätzle", "mit Röstzwiebeln", true),
-            ("Spaghetti Bolognese", "mit Parmesan", false),
-            ("Gemüsestrudel", "mit Kräuterdip", true),
-            ("Fischstäbchen", "mit Kartoffelpüree", false),
-            ("Kürbisrisotto", "mit Kürbiskernen", true),
-            ("Rindsgulasch", "mit Semmelknödel", false),
-        };
-
-        int id = 1;
-        int i = 0;
-        foreach (var day in GetOrderableDays())
-        {
-            // pro Tag 3 Gerichte, eines davon ist ausverkauft (zum Testen)
-            for (int n = 0; n < 3; n++)
-            {
-                var m = menu[(i + n) % menu.Length];
-                Dishes.Add(new Dish
-                {
-                    Id = id++,
-                    Date = day,
-                    Name = m.Name,
-                    Description = m.Description,
-                    IsVegetarian = m.Vegetarian,
-                    Price = m.Vegetarian ? 4.50m : 5.20m,
-                    RemainingPortions = n == 2 && i % 2 == 1 ? 0 : 20 + n * 5,
-                });
-            }
-            i += 2;
+            await ApiClient.ClearSessionAsync();
+            throw new SessionExpiredException();
         }
 
-        // ein paar Beispielbestellungen anderer Schüler/innen für die Küchenansicht
-        var monday = Dishes.Where(d => d.Date == GetOrderableDays()[0]).ToList();
-        var tuesday = Dishes.Where(d => d.Date == GetOrderableDays()[1]).ToList();
-        AddDummyOrder("anna.huber@schule.at", monday[0], DateTime.Now.AddHours(-20));
-        AddDummyOrder("lukas.gruber@schule.at", monday[1], DateTime.Now.AddHours(-5));
-        AddDummyOrder("sophie.wagner@schule.at", tuesday[0], DateTime.Now.AddMinutes(-42));
-    }
-
-    private static void AddDummyOrder(string email, Dish dish, DateTime orderedAt)
-    {
-        Orders.Add(new Order
+        if (!response.IsSuccessStatusCode)
         {
-            Id = _nextOrderId++,
-            StudentEmail = email,
-            StudentName = NameFromEmail(email),
-            DishId = dish.Id,
-            DishName = dish.Name,
-            MealDate = dish.Date,
-            OrderedAt = orderedAt,
-        });
-        dish.RemainingPortions--;
+            var detail = await ApiClient.ReadErrorAsync(response);
+            throw new HttpRequestException(
+                $"Server error ({(int)response.StatusCode}){(detail is null ? "" : $": {detail}")}");
+        }
     }
 }
 
-public sealed class Dish
+public sealed class SessionExpiredException() : Exception("Your session has expired. Please log in again.");
+
+// Antwort von GET /menu (MealResponse)
+public sealed class Meal
 {
+    [JsonPropertyName("id")]
     public int Id { get; set; }
-    public DateOnly Date { get; set; }
-    public string Name { get; set; } = "";
-    public string Description { get; set; } = "";
-    public bool IsVegetarian { get; set; }
-    public decimal Price { get; set; }
-    public int RemainingPortions { get; set; }
 
-    public bool IsAvailable => RemainingPortions > 0;
-    public string PriceText => $"{Price:0.00} €";
-    public string TypeText => IsVegetarian ? "vegetarisch" : "mit Fleisch/Fisch";
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = "";
+
+    [JsonPropertyName("description")]
+    public string? Description { get; set; }
+
+    [JsonPropertyName("date")]
+    public DateOnly Date { get; set; }
+
+    // Österreichische Ortszeit ohne Zeitzone (wie im Backend)
+    [JsonPropertyName("order_deadline")]
+    public DateTime OrderDeadline { get; set; }
+
+    [JsonPropertyName("allergens")]
+    public List<Allergen> Allergens { get; set; } = [];
+
+    public bool IsDeadlinePassed => DateTime.Now >= OrderDeadline;
+    public string DeadlineText => OrderDeadline.ToString("ddd dd.MM. HH:mm");
+    public string AllergensText => Allergens.Count == 0 ? "–" : string.Join(", ", Allergens.Select(a => a.Code));
+    public string AllergensLongText => Allergens.Count == 0 ? "" : string.Join(", ", Allergens.Select(a => a.Name));
 }
 
+public sealed class Allergen
+{
+    [JsonPropertyName("id")]
+    public int Id { get; set; }
+
+    [JsonPropertyName("code")]
+    public string Code { get; set; } = "";
+
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = "";
+}
+
+// Antwort von POST/GET /orders (OrderResponse)
 public sealed class Order
 {
+    [JsonPropertyName("id")]
     public int Id { get; set; }
-    public string StudentEmail { get; set; } = "";
-    public string StudentName { get; set; } = "";
-    public int DishId { get; set; }
-    public string DishName { get; set; } = "";
-    public DateOnly MealDate { get; set; }
-    public DateTime OrderedAt { get; set; }
 
-    public string MealDateText => MealDate.ToString("ddd, dd.MM.yyyy");
-    public string OrderedAtText => OrderedAt.ToString("dd.MM.yyyy HH:mm:ss");
+    [JsonPropertyName("meal_id")]
+    public int MealId { get; set; }
+
+    [JsonPropertyName("order_date")]
+    public DateTime OrderDate { get; set; }
+
+    // "ordered" oder "cancelled"
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = "";
+
+    // Wird im Frontend aus GET /menu ergänzt
+    [JsonIgnore]
+    public Meal? Meal { get; set; }
+
+    public bool IsActive => Status == "ordered";
+    public string MealName => Meal?.Name ?? $"Gericht #{MealId}";
+    public string MealDateText => Meal?.Date.ToString("ddd, dd.MM.yyyy") ?? "–";
+    public string OrderedAtText => OrderDate.ToString("dd.MM.yyyy HH:mm:ss");
+    public string StatusText => Status switch
+    {
+        "ordered" => "bestellt",
+        "cancelled" => "storniert",
+        _ => Status,
+    };
+}
+
+// Antwort von GET /canteen/orders
+public sealed class MealOrderSummary
+{
+    [JsonPropertyName("meal_id")]
+    public int MealId { get; set; }
+
+    [JsonPropertyName("meal_name")]
+    public string MealName { get; set; } = "";
+
+    [JsonPropertyName("date")]
+    public DateOnly Date { get; set; }
+
+    [JsonPropertyName("ordered")]
+    public int Ordered { get; set; }
+
+    [JsonPropertyName("cancelled")]
+    public int Cancelled { get; set; }
+
+    public string DateText => Date.ToString("ddd, dd.MM.yyyy");
 }
 
 public sealed class OrderResult

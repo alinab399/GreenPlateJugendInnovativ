@@ -1,9 +1,9 @@
 namespace GreenPlate;
 
-// Küchenansicht: alle Bestellungen in Echtzeit.
-// Die Tabelle wird nur neu geladen, wenn sich etwas ändert (Event OrderService.OrderPlaced).
-// Mit dem echten Backend wird das Event später von einer Push-Verbindung
-// (z.B. WebSocket) ausgelöst, sobald das Backend eine neue Bestellung meldet.
+// Küchenansicht: Bestellzahlen pro Gericht für die nächste Woche (GET /canteen/orders).
+// Neu geladen wird nur, wenn sich etwas ändert (Event OrderService.OrdersChanged)
+// oder über "Aktualisieren". Das Backend hat noch keine Push-Verbindung (WebSocket),
+// über die es Änderungen von anderen Geräten melden könnte.
 public partial class KitchenPage : ContentPage
 {
     public KitchenPage()
@@ -22,8 +22,8 @@ public partial class KitchenPage : ContentPage
             return;
         }
 
-        OrderService.OrderPlaced -= OnOrderPlaced; // nie doppelt anmelden
-        OrderService.OrderPlaced += OnOrderPlaced;
+        OrderService.OrdersChanged -= OnOrdersChanged; // nie doppelt anmelden
+        OrderService.OrdersChanged += OnOrdersChanged;
 
         await RefreshAsync();
     }
@@ -31,31 +31,41 @@ public partial class KitchenPage : ContentPage
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
-        OrderService.OrderPlaced -= OnOrderPlaced;
+        OrderService.OrdersChanged -= OnOrdersChanged;
     }
 
-    private void OnOrderPlaced(object? sender, Order order)
-    {
+    private void OnOrdersChanged(object? sender, EventArgs e) =>
         MainThread.BeginInvokeOnMainThread(async () => await RefreshAsync());
-    }
+
+    private async void OnRefreshClicked(object? sender, EventArgs e) => await RefreshAsync();
 
     private async Task RefreshAsync()
     {
-        var orders = await OrderService.GetAllOrdersAsync();
-        OrdersTable.ItemsSource = orders;
-
-        // Portionen pro Tag und Gericht für die nächste Woche
-        var lines = OrderService.GetOrderableDays().Select(day =>
+        RefreshButton.IsEnabled = false;
+        try
         {
-            var perDish = orders
-                .Where(o => o.MealDate == day)
-                .GroupBy(o => o.DishName)
-                .Select(g => $"{g.Key}: {g.Count()}");
-            var text = string.Join("   |   ", perDish);
-            return $"{day:ddd dd.MM.}:  {(text.Length > 0 ? text : "keine Bestellungen")}";
-        });
-        SummaryLabel.Text = string.Join(Environment.NewLine, lines);
+            var days = OrderService.GetOrderableDays();
+            var summary = await OrderService.GetOrderSummaryAsync(days[0], days[^1]);
+            SummaryTable.ItemsSource = summary;
+            EmptyLabel.Text = "Keine Gerichte für nächste Woche.";
 
-        StatusLabel.Text = $"{orders.Count} Bestellungen · letzte Änderung {DateTime.Now:HH:mm:ss}";
+            StatusLabel.Text = $"{days[0]:dd.MM.} – {days[^1]:dd.MM.yyyy} · " +
+                               $"{summary.Sum(s => s.Ordered)} Bestellungen · " +
+                               $"Stand {DateTime.Now:HH:mm:ss}";
+        }
+        catch (SessionExpiredException ex)
+        {
+            await DisplayAlertAsync("Login", ex.Message, "Ok");
+            await Shell.Current.GoToAsync("//MainPage");
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        {
+            SummaryTable.ItemsSource = null;
+            EmptyLabel.Text = $"Bestellungen konnten nicht geladen werden ({ex.Message}).";
+        }
+        finally
+        {
+            RefreshButton.IsEnabled = true;
+        }
     }
 }

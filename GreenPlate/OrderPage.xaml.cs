@@ -1,10 +1,11 @@
 namespace GreenPlate;
 
-// Startseite für Schüler/innen: Speiseplan als Tabelle + Bestellen.
+// Startseite für Schüler/innen: Speiseplan der nächsten Woche als Tabelle + Bestellen.
 public partial class OrderPage : ContentPage
 {
-    private IReadOnlyList<DateOnly> _days = [];
-    private UserInfo? _user;
+    private readonly IReadOnlyList<DateOnly> _days;
+    private List<Meal> _weekMeals = [];
+    private List<Order> _myOrders = [];
 
     public OrderPage()
     {
@@ -30,7 +31,21 @@ public partial class OrderPage : ContentPage
 
         try
         {
-            _user = ApiClient.CurrentUser ?? await ApiClient.GetMeAsync();
+            var user = ApiClient.CurrentUser ?? await ApiClient.GetMeAsync();
+            if (user is null)
+            {
+                await GoToLoginAsync("Your session has expired. Please log in again.");
+                return;
+            }
+
+            if (user.Role != "student")
+            {
+                await DisplayAlertAsync("Kein Zugriff", "Nur Schüler/innen können Gerichte bestellen.", "Ok");
+                await Shell.Current.GoToAsync("..");
+                return;
+            }
+
+            UserLabel.Text = $"Angemeldet als {user.Email}";
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
@@ -38,80 +53,105 @@ public partial class OrderPage : ContentPage
             return;
         }
 
-        if (_user is null)
-        {
-            await GoToLoginAsync("Your session has expired. Please log in again.");
-            return;
-        }
-
-        if (_user.Role != "student")
-        {
-            await DisplayAlertAsync("Kein Zugriff", "Nur Schüler/innen können Gerichte bestellen.", "Ok");
-            await Shell.Current.GoToAsync("..");
-            return;
-        }
-
-        UserLabel.Text = $"Angemeldet als {OrderService.NameFromEmail(_user.Email)} ({_user.Email})";
+        await LoadAsync();
 
         if (DayPicker.SelectedIndex < 0)
             DayPicker.SelectedIndex = 0; // löst OnDayChanged aus
-        else
-            await RefreshAsync();
     }
 
     private DateOnly? SelectedDay =>
         DayPicker.SelectedIndex >= 0 ? _days[DayPicker.SelectedIndex] : null;
 
-    private async void OnDayChanged(object? sender, EventArgs e)
+    private void OnDayChanged(object? sender, EventArgs e)
     {
         InfoBanner.IsVisible = false;
-        await RefreshAsync();
+        ShowTables();
     }
 
-    // Beide Tabellen neu laden
-    private async Task RefreshAsync()
+    // Speiseplan der Woche und eigene Bestellungen vom Backend laden
+    private async Task LoadAsync()
     {
-        if (_user is null || SelectedDay is not { } day)
+        LoadingIndicator.IsRunning = true;
+        try
+        {
+            _weekMeals = await OrderService.GetMenuAsync(_days[0], _days[^1]);
+            _myOrders = await OrderService.GetMyOrdersAsync();
+            MealEmptyLabel.Text = "Für diesen Tag gibt es keine Gerichte.";
+        }
+        catch (SessionExpiredException ex)
+        {
+            await GoToLoginAsync(ex.Message);
+            return;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        {
+            _weekMeals = [];
+            MealEmptyLabel.Text = $"Speiseplan konnte nicht geladen werden ({ex.Message}).";
+        }
+        finally
+        {
+            LoadingIndicator.IsRunning = false;
+        }
+
+        ShowTables();
+    }
+
+    // Tabellen für den gewählten Tag befüllen
+    private void ShowTables()
+    {
+        MyOrdersTable.ItemsSource = _myOrders;
+
+        if (SelectedDay is not { } day)
             return;
 
-        var dishes = await OrderService.GetDishesAsync(day);
-        var myOrders = await OrderService.GetOrdersOfStudentAsync(_user.Email);
-        var orderForDay = myOrders.FirstOrDefault(o => o.MealDate == day);
+        var orderForDay = _myOrders.FirstOrDefault(o => o.IsActive && o.Meal?.Date == day);
 
-        DishTable.ItemsSource = dishes.Select(d => new DishRow(d, orderForDay)).ToList();
-        MyOrdersTable.ItemsSource = myOrders;
+        MealTable.ItemsSource = _weekMeals
+            .Where(m => m.Date == day)
+            .Select(m => new MealRow(m, orderForDay))
+            .ToList();
 
         // Hinweis, wenn für diesen Tag schon bestellt wurde (Doppelbestellung verhindern)
         if (orderForDay is not null && !InfoBanner.IsVisible)
-            ShowInfo($"Du hast für diesen Tag bereits „{orderForDay.DishName}“ bestellt.", success: false);
+            ShowInfo($"Du hast für diesen Tag bereits „{orderForDay.MealName}“ bestellt.", success: false);
     }
 
     private async void OnOrderClicked(object? sender, EventArgs e)
     {
-        if (_user is null || sender is not Button { BindingContext: DishRow row })
+        if (sender is not Button { BindingContext: MealRow row } button)
             return;
 
         bool confirm = await DisplayAlertAsync(
             "Bestellung bestätigen",
-            $"Möchtest du „{row.Dish.Name}“ für {row.Dish.Date:dddd, dd.MM.yyyy} verbindlich bestellen?",
+            $"Möchtest du „{row.Meal.Name}“ für {row.Meal.Date:dddd, dd.MM.yyyy} verbindlich bestellen?",
             "Verbindlich bestellen", "Abbrechen");
         if (!confirm)
             return;
 
-        var result = await OrderService.PlaceOrderAsync(
-            _user.Email, OrderService.NameFromEmail(_user.Email), row.Dish);
+        button.IsEnabled = false;
+        InfoBanner.IsVisible = false;
 
-        if (result.Success && result.Order is { } order)
+        try
         {
-            ShowInfo($"✔ Bestellung eingegangen: „{order.DishName}“ für {order.MealDateText} " +
-                     $"(bestellt am {order.OrderedAtText}). Die Küche wurde informiert.", success: true);
+            var result = await OrderService.PlaceOrderAsync(row.Meal);
+
+            if (result.Success && result.Order is { } order)
+                ShowInfo($"✔ Bestellung eingegangen: „{order.MealName}“ für {order.MealDateText} " +
+                         $"(bestellt am {order.OrderedAtText}). Die Küche wurde informiert.", success: true);
+            else
+                ShowInfo(result.Error ?? "Bestellung fehlgeschlagen.", success: false);
         }
-        else
+        catch (SessionExpiredException ex)
         {
-            ShowInfo(result.Error ?? "Bestellung fehlgeschlagen.", success: false);
+            await GoToLoginAsync(ex.Message);
+            return;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        {
+            ShowInfo($"Bestellung fehlgeschlagen: {ex.Message}", success: false);
         }
 
-        await RefreshAsync();
+        await LoadAsync();
     }
 
     private void ShowInfo(string text, bool success)
@@ -137,23 +177,21 @@ public partial class OrderPage : ContentPage
 }
 
 // Eine Zeile der Speiseplan-Tabelle
-public sealed class DishRow
+public sealed class MealRow
 {
-    public DishRow(Dish dish, Order? orderForDay)
+    public MealRow(Meal meal, Order? orderForDay)
     {
-        Dish = dish;
-        bool orderedThis = orderForDay?.DishId == dish.Id;
+        Meal = meal;
+        bool orderedThis = orderForDay?.MealId == meal.Id;
 
-        CanOrder = orderForDay is null && dish.IsAvailable;
+        CanOrder = orderForDay is null && !meal.IsDeadlinePassed;
         ActionText = orderedThis ? "✔ Bestellt"
             : orderForDay is not null ? "—"
-            : dish.IsAvailable ? "Bestellen"
-            : "Ausverkauft";
-        PortionsText = dish.IsAvailable ? dish.RemainingPortions.ToString() : "0";
+            : meal.IsDeadlinePassed ? "Frist abgelaufen"
+            : "Bestellen";
     }
 
-    public Dish Dish { get; }
+    public Meal Meal { get; }
     public bool CanOrder { get; }
     public string ActionText { get; }
-    public string PortionsText { get; }
 }

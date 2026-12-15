@@ -10,6 +10,7 @@ namespace GreenPlate;
 // Endpunkte (Backend routers/users.py):
 //   POST /register, POST /login, POST /logout, GET /me,
 //   GET /student/check, GET /canteen/check
+// Speiseplan und Bestellungen: siehe OrderService.cs
 public static class ApiClient
 {
     // FastAPI-Backend (uvicorn) läuft standardmäßig auf Port 8000.

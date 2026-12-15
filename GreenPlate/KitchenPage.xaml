@@ -27,36 +27,40 @@
     <ScrollView BackgroundColor="Black">
         <VerticalStackLayout Padding="20" Spacing="15" MaximumWidthRequest="1000">
 
-            <Label Text="Bestellungen" FontSize="22" HorizontalTextAlignment="Center" />
+            <Label Text="Bestellungen nächste Woche" FontSize="22" HorizontalTextAlignment="Center" />
             <Label x:Name="StatusLabel" TextColor="Gray" HorizontalTextAlignment="Center" />
 
-            <!-- Zusammenfassung: Portionen pro Gericht -->
-            <Label x:Name="SummaryLabel" TextColor="Gray" FontSize="14" />
+            <Button x:Name="RefreshButton"
+                    Text="Aktualisieren"
+                    Clicked="OnRefreshClicked"
+                    MaximumWidthRequest="650" HorizontalOptions="Fill"
+                    FontSize="16" />
 
-            <!-- Tabelle aller Bestellungen -->
+            <!-- Tabelle: Bestellzahlen pro Gericht (GET /canteen/orders) -->
             <Border Stroke="#555555" Padding="0">
                 <VerticalStackLayout>
-                    <Grid ColumnDefinitions="60,*,*,160,180" BackgroundColor="#2E7D32">
-                        <Label Grid.Column="0" Text="Nr." Style="{StaticResource HeaderCell}" />
-                        <Label Grid.Column="1" Text="Schüler/in" Style="{StaticResource HeaderCell}" />
-                        <Label Grid.Column="2" Text="Gericht" Style="{StaticResource HeaderCell}" />
-                        <Label Grid.Column="3" Text="Für Tag" Style="{StaticResource HeaderCell}" />
-                        <Label Grid.Column="4" Text="Bestellt am (Datum/Uhrzeit)" Style="{StaticResource HeaderCell}" />
+                    <Grid ColumnDefinitions="170,*,100,100" BackgroundColor="#2E7D32">
+                        <Label Grid.Column="0" Text="Tag" Style="{StaticResource HeaderCell}" />
+                        <Label Grid.Column="1" Text="Gericht" Style="{StaticResource HeaderCell}" />
+                        <Label Grid.Column="2" Text="Bestellt" Style="{StaticResource HeaderCell}" />
+                        <Label Grid.Column="3" Text="Storniert" Style="{StaticResource HeaderCell}" />
                     </Grid>
 
-                    <CollectionView x:Name="OrdersTable" SelectionMode="None">
+                    <CollectionView x:Name="SummaryTable" SelectionMode="None">
                         <CollectionView.EmptyView>
-                            <Label Text="Noch keine Bestellungen." TextColor="Gray" Padding="8,10" />
+                            <Label x:Name="EmptyLabel" Text="Keine Gerichte für nächste Woche."
+                                   TextColor="Gray" Padding="8,10" />
                         </CollectionView.EmptyView>
                         <CollectionView.ItemTemplate>
-                            <DataTemplate x:DataType="local:Order">
-                                <Grid ColumnDefinitions="60,*,*,160,180">
-                                    <Label Grid.Column="0" Text="{Binding Id}" Style="{StaticResource Cell}" />
-                                    <Label Grid.Column="1" Text="{Binding StudentName}" Style="{StaticResource Cell}" />
-                                    <Label Grid.Column="2" Text="{Binding DishName}" Style="{StaticResource Cell}" />
-                                    <Label Grid.Column="3" Text="{Binding MealDateText}" Style="{StaticResource Cell}" />
-                                    <Label Grid.Column="4" Text="{Binding OrderedAtText}" Style="{StaticResource Cell}" />
-                                    <BoxView Grid.ColumnSpan="5" HeightRequest="1" Color="#333333"
+                            <DataTemplate x:DataType="local:MealOrderSummary">
+                                <Grid ColumnDefinitions="170,*,100,100">
+                                    <Label Grid.Column="0" Text="{Binding DateText}" Style="{StaticResource Cell}" />
+                                    <Label Grid.Column="1" Text="{Binding MealName}" Style="{StaticResource Cell}" />
+                                    <Label Grid.Column="2" Text="{Binding Ordered}" FontAttributes="Bold"
+                                           Style="{StaticResource Cell}" />
+                                    <Label Grid.Column="3" Text="{Binding Cancelled}" TextColor="Gray"
+                                           Style="{StaticResource Cell}" />
+                                    <BoxView Grid.ColumnSpan="4" HeightRequest="1" Color="#333333"
                                              VerticalOptions="End" />
                                 </Grid>
                             </DataTemplate>
