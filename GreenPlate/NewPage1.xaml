@@ -38,8 +38,9 @@
                     Stroke="#555555" Padding="15" MaximumWidthRequest="650">
                 <VerticalStackLayout Spacing="5">
                     <Label Text="Schülerbereich" FontSize="18"/>
-                    <Label Text="Hier kommen später die Funktionen für Schüler/innen hin."
-                           TextColor="Gray" FontSize="14"/>
+                    <Button Text="Speiseplan / Gericht bestellen"
+                            Clicked="OnOrderClicked"
+                            FontSize="{StaticResource PageFontSize}"/>
                 </VerticalStackLayout>
             </Border>
 
@@ -47,8 +48,9 @@
                     Stroke="#555555" Padding="15" MaximumWidthRequest="650">
                 <VerticalStackLayout Spacing="5">
                     <Label Text="Kantinenbereich" FontSize="18"/>
-                    <Label Text="Hier kommen später die Funktionen für die Kantine hin."
-                           TextColor="Gray" FontSize="14"/>
+                    <Button Text="Bestellungen ansehen"
+                            Clicked="OnKitchenClicked"
+                            FontSize="{StaticResource PageFontSize}"/>
                 </VerticalStackLayout>
             </Border>
 

@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="GreenPlate.OrderPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:GreenPlate"
+             Title="Speiseplan"
+             BackgroundColor="Black">
+    <ContentPage.Resources>
+        <Style TargetType="Label">
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="VerticalTextAlignment" Value="Center" />
+        </Style>
+        <!-- Kopfzeile der Tabellen -->
+        <Style x:Key="HeaderCell" TargetType="Label">
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Padding" Value="8,6" />
+        </Style>
+        <Style x:Key="Cell" TargetType="Label">
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Padding" Value="8,6" />
+            <Setter Property="VerticalTextAlignment" Value="Center" />
+        </Style>
+    </ContentPage.Resources>
+
+    <ScrollView BackgroundColor="Black">
+        <VerticalStackLayout Padding="20" Spacing="15" MaximumWidthRequest="900">
+
+            <Label Text="Speiseplan" FontSize="22" HorizontalTextAlignment="Center" />
+            <Label x:Name="UserLabel" TextColor="Gray" HorizontalTextAlignment="Center" />
+
+            <Label x:Name="WeekLabel" TextColor="Gray" FontSize="14" />
+
+            <!-- Tag der nächsten Woche auswählen -->
+            <HorizontalStackLayout Spacing="10">
+                <Label Text="Tag:" />
+                <Picker x:Name="DayPicker"
+                        WidthRequest="260"
+                        TextColor="White"
+                        BackgroundColor="#222222"
+                        SelectedIndexChanged="OnDayChanged" />
+                <ActivityIndicator x:Name="LoadingIndicator" Color="White" IsRunning="False" />
+            </HorizontalStackLayout>
+
+            <!-- Hinweis: schon bestellt / Bestätigung / Fehler -->
+            <Border x:Name="InfoBanner" IsVisible="False" Padding="12" StrokeThickness="0">
+                <Label x:Name="InfoLabel" TextColor="White" />
+            </Border>
+
+            <!-- Tabelle: Gerichte des gewählten Tages (GET /menu) -->
+            <Border Stroke="#555555" Padding="0">
+                <VerticalStackLayout>
+                    <Grid ColumnDefinitions="*,110,150,140" BackgroundColor="#2E7D32">
+                        <Label Grid.Column="0" Text="Gericht" Style="{StaticResource HeaderCell}" />
+                        <Label Grid.Column="1" Text="Allergene" Style="{StaticResource HeaderCell}" />
+                        <Label Grid.Column="2" Text="Bestellfrist" Style="{StaticResource HeaderCell}" />
+                        <Label Grid.Column="3" Text="" Style="{StaticResource HeaderCell}" />
+                    </Grid>
+
+                    <CollectionView x:Name="MealTable" SelectionMode="None">
+                        <CollectionView.EmptyView>
+                            <Label x:Name="MealEmptyLabel" Text="Für diesen Tag gibt es keine Gerichte."
+                                   TextColor="Gray" Padding="8,10" />
+                        </CollectionView.EmptyView>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="local:MealRow">
+                                <Grid ColumnDefinitions="*,110,150,140" Padding="0,2">
+                                    <VerticalStackLayout Grid.Column="0" Padding="8,4">
+                                        <Label Text="{Binding Meal.Name}" FontAttributes="Bold" />
+                                        <Label Text="{Binding Meal.Description}" TextColor="Gray" FontSize="13" />
+                                    </VerticalStackLayout>
+                                    <Label Grid.Column="1" Text="{Binding Meal.AllergensText}"
+                                           ToolTipProperties.Text="{Binding Meal.AllergensLongText}"
+                                           Style="{StaticResource Cell}" />
+                                    <Label Grid.Column="2" Text="{Binding Meal.DeadlineText}" Style="{StaticResource Cell}" />
+                                    <Button Grid.Column="3"
+                                            Text="{Binding ActionText}"
+                                            IsEnabled="{Binding CanOrder}"
+                                            Clicked="OnOrderClicked"
+                                            Margin="4"
+                                            FontSize="14" />
+                                    <BoxView Grid.ColumnSpan="4" HeightRequest="1" Color="#333333"
+                                             VerticalOptions="End" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Tabelle: eigene Bestellungen (GET /orders) -->
+            <Label Text="Meine Bestellungen" FontSize="18" Margin="0,10,0,0" />
+            <Border Stroke="#555555" Padding="0">
+                <VerticalStackLayout>
+                    <Grid ColumnDefinitions="160,*,170,100" BackgroundColor="#2E7D32">
+                        <Label Grid.Column="0" Text="Tag" Style="{StaticResource HeaderCell}" />
+                        <Label Grid.Column="1" Text="Gericht" Style="{StaticResource HeaderCell}" />
+                        <Label Grid.Column="2" Text="Bestellt am" Style="{StaticResource HeaderCell}" />
+                        <Label Grid.Column="3" Text="Status" Style="{StaticResource HeaderCell}" />
+                    </Grid>
+
+                    <CollectionView x:Name="MyOrdersTable" SelectionMode="None">
+                        <CollectionView.EmptyView>
+                            <Label Text="Du hast noch nichts bestellt." TextColor="Gray" Padding="8,10" />
+                        </CollectionView.EmptyView>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="local:Order">
+                                <Grid ColumnDefinitions="160,*,170,100">
+                                    <Label Grid.Column="0" Text="{Binding MealDateText}" Style="{StaticResource Cell}" />
+                                    <Label Grid.Column="1" Text="{Binding MealName}" Style="{StaticResource Cell}" />
+                                    <Label Grid.Column="2" Text="{Binding OrderedAtText}" Style="{StaticResource Cell}" />
+                                    <Label Grid.Column="3" Text="{Binding StatusText}" Style="{StaticResource Cell}" />
+                                    <BoxView Grid.ColumnSpan="4" HeightRequest="1" Color="#333333"
+                                             VerticalOptions="End" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </Border>
+
+            <Button x:Name="LogoutButton"
+                    Text="Abmelden"
+                    Clicked="OnLogoutClicked"
+                    Margin="0,10,0,0"
+                    MaximumWidthRequest="650" HorizontalOptions="Fill"
+                    FontSize="16" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

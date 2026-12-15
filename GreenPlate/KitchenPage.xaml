@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="GreenPlate.KitchenPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:GreenPlate"
+             Title="Küchenansicht"
+             BackgroundColor="Black">
+    <ContentPage.Resources>
+        <Style TargetType="Label">
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="FontSize" Value="15" />
+        </Style>
+        <Style x:Key="HeaderCell" TargetType="Label">
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Padding" Value="8,6" />
+        </Style>
+        <Style x:Key="Cell" TargetType="Label">
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Padding" Value="8,6" />
+            <Setter Property="VerticalTextAlignment" Value="Center" />
+        </Style>
+    </ContentPage.Resources>
+
+    <ScrollView BackgroundColor="Black">
+        <VerticalStackLayout Padding="20" Spacing="15" MaximumWidthRequest="1000">
+
+            <Label Text="Bestellungen nächste Woche" FontSize="22" HorizontalTextAlignment="Center" />
+            <Label x:Name="StatusLabel" TextColor="Gray" HorizontalTextAlignment="Center" />
+
+            <Button x:Name="RefreshButton"
+                    Text="Aktualisieren"
+                    Clicked="OnRefreshClicked"
+                    MaximumWidthRequest="650" HorizontalOptions="Fill"
+                    FontSize="16" />
+
+            <!-- Tabelle: Bestellzahlen pro Gericht (GET /canteen/orders) -->
+            <Border Stroke="#555555" Padding="0">
+                <VerticalStackLayout>
+                    <Grid ColumnDefinitions="170,*,100,100" BackgroundColor="#2E7D32">
+                        <Label Grid.Column="0" Text="Tag" Style="{StaticResource HeaderCell}" />
+                        <Label Grid.Column="1" Text="Gericht" Style="{StaticResource HeaderCell}" />
+                        <Label Grid.Column="2" Text="Bestellt" Style="{StaticResource HeaderCell}" />
+                        <Label Grid.Column="3" Text="Storniert" Style="{StaticResource HeaderCell}" />
+                    </Grid>
+
+                    <CollectionView x:Name="SummaryTable" SelectionMode="None">
+                        <CollectionView.EmptyView>
+                            <Label x:Name="EmptyLabel" Text="Keine Gerichte für nächste Woche."
+                                   TextColor="Gray" Padding="8,10" />
+                        </CollectionView.EmptyView>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="local:MealOrderSummary">
+                                <Grid ColumnDefinitions="170,*,100,100">
+                                    <Label Grid.Column="0" Text="{Binding DateText}" Style="{StaticResource Cell}" />
+                                    <Label Grid.Column="1" Text="{Binding MealName}" Style="{StaticResource Cell}" />
+                                    <Label Grid.Column="2" Text="{Binding Ordered}" FontAttributes="Bold"
+                                           Style="{StaticResource Cell}" />
+                                    <Label Grid.Column="3" Text="{Binding Cancelled}" TextColor="Gray"
+                                           Style="{StaticResource Cell}" />
+                                    <BoxView Grid.ColumnSpan="4" HeightRequest="1" Color="#333333"
+                                             VerticalOptions="End" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
