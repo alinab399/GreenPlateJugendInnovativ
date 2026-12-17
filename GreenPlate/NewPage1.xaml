@@ -48,7 +48,7 @@
                     Stroke="#555555" Padding="15" MaximumWidthRequest="650">
                 <VerticalStackLayout Spacing="5">
                     <Label Text="Kantinenbereich" FontSize="18"/>
-                    <Button Text="Bestellungen ansehen"
+                    <Button Text="Kantinen-Dashboard öffnen"
                             Clicked="OnKitchenClicked"
                             FontSize="{StaticResource PageFontSize}"/>
                 </VerticalStackLayout>

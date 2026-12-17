@@ -98,9 +98,14 @@ public partial class MainPage : ContentPage
         }
     }
 
-    // Schüler/innen sehen direkt den Speiseplan, alle anderen die Startseite.
-    private static string StartPageFor(string role) =>
-        role == "student" ? nameof(OrderPage) : nameof(NewPage1);
+    // Schüler/innen sehen direkt den Speiseplan, die Kantine ihr Dashboard,
+    // alle anderen die Startseite.
+    private static string StartPageFor(string role) => role switch
+    {
+        "student" => nameof(OrderPage),
+        "canteen" => nameof(CanteenDashboardPage),
+        _ => nameof(NewPage1),
+    };
 
     private async void OnRegisterClicked(object? sender, EventArgs e)
     {

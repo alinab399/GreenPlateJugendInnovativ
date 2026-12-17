@@ -38,7 +38,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 8,
+          "SelectedChildIndex": 7,
           "Children": [
             {
               "$type": "Bookmark",
@@ -70,6 +70,20 @@
             },
             {
               "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "ApiClient.cs",
+              "DocumentMoniker": "C:\\Users\\Alina\\Schule\\JugendInnovativ\\Frontend\\GreenPlateJugendInnovativ\\GreenPlate\\ApiClient.cs",
+              "RelativeDocumentMoniker": "GreenPlate\\ApiClient.cs",
+              "ToolTip": "C:\\Users\\Alina\\Schule\\JugendInnovativ\\Frontend\\GreenPlateJugendInnovativ\\GreenPlate\\ApiClient.cs",
+              "RelativeToolTip": "GreenPlate\\ApiClient.cs",
+              "ViewState": "AgIAAHAAAAAAAAAAAAAAAIYAAAANAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-14T08:46:02.529Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
               "DocumentIndex": 1,
               "Title": "RegisterPage.xaml.cs",
               "DocumentMoniker": "C:\\Users\\Alina\\Schule\\JugendInnovativ\\Frontend\\GreenPlateJugendInnovativ\\GreenPlate\\RegisterPage.xaml.cs",
@@ -79,20 +93,6 @@
               "ViewState": "AgIAAC4AAAAAAAAAAAAkwD0AAAAuAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-12-14T08:46:23.829Z",
-              "OwnerCaption": "%2"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "ApiClient.cs",
-              "DocumentMoniker": "C:\\Users\\Alina\\Schule\\JugendInnovativ\\Frontend\\GreenPlateJugendInnovativ\\GreenPlate\\ApiClient.cs",
-              "RelativeDocumentMoniker": "GreenPlate\\ApiClient.cs",
-              "ToolTip": "C:\\Users\\Alina\\Schule\\JugendInnovativ\\Frontend\\GreenPlateJugendInnovativ\\GreenPlate\\ApiClient.cs",
-              "RelativeToolTip": "GreenPlate\\ApiClient.cs",
-              "ViewState": "AgIAAGsAAAAAAAAAAAAAAIQAAAANAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-14T08:46:02.529Z",
-              "EditorCaption": "",
               "OwnerCaption": "%2"
             },
             {

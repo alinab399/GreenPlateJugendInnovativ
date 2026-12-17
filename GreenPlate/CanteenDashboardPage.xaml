@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="GreenPlate.CanteenDashboardPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:GreenPlate"
+             Title="Kantinen-Dashboard"
+             BackgroundColor="Black">
+    <ContentPage.Resources>
+        <Style TargetType="Label">
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="VerticalTextAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="HeaderCell" TargetType="Label">
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Padding" Value="8,6" />
+        </Style>
+        <Style x:Key="Cell" TargetType="Label">
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Padding" Value="8,6" />
+            <Setter Property="VerticalTextAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="SectionBox" TargetType="Border">
+            <Setter Property="Stroke" Value="#555555" />
+            <Setter Property="Padding" Value="15" />
+        </Style>
+        <Style TargetType="Entry">
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="PlaceholderColor" Value="Gray" />
+            <Setter Property="BackgroundColor" Value="#222222" />
+        </Style>
+        <Style TargetType="Picker">
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="BackgroundColor" Value="#222222" />
+        </Style>
+        <Style TargetType="DatePicker">
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="BackgroundColor" Value="#222222" />
+            <Setter Property="Format" Value="ddd, dd.MM.yyyy" />
+        </Style>
+        <Style TargetType="TimePicker">
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="BackgroundColor" Value="#222222" />
+            <Setter Property="Format" Value="HH:mm" />
+        </Style>
+    </ContentPage.Resources>
+
+    <ScrollView BackgroundColor="Black">
+        <VerticalStackLayout Padding="20" Spacing="15" MaximumWidthRequest="1100">
+
+            <Label Text="Kantinen-Dashboard" FontSize="22" HorizontalTextAlignment="Center" />
+            <Label x:Name="UserLabel" TextColor="Gray" HorizontalTextAlignment="Center" />
+
+            <!-- Woche auswählen (gilt für alle Bereiche) -->
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                <Button Grid.Column="0" Text="◀" Clicked="OnPrevWeekClicked" WidthRequest="50" />
+                <Label Grid.Column="1" x:Name="WeekLabel" FontSize="17" FontAttributes="Bold"
+                       HorizontalTextAlignment="Center" />
+                <Button Grid.Column="2" Text="▶" Clicked="OnNextWeekClicked" WidthRequest="50" />
+            </Grid>
+
+            <!-- Aufteilung: Bestellübersicht | Speiseplan | Einstellungen -->
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                <Button Grid.Column="0" x:Name="OrdersTabButton" Text="Bestellübersicht"
+                        Clicked="OnOrdersTabClicked" FontSize="16" />
+                <Button Grid.Column="1" x:Name="MenuTabButton" Text="Speiseplan verwalten"
+                        Clicked="OnMenuTabClicked" FontSize="16" />
+                <Button Grid.Column="2" x:Name="SettingsTabButton" Text="Einstellungen"
+                        Clicked="OnSettingsTabClicked" FontSize="16" />
+            </Grid>
+
+            <!-- Aktuelle Bestellfrist – immer sichtbar -->
+            <Border Style="{StaticResource SectionBox}" Padding="12,8">
+                <Label x:Name="CurrentDeadlineLabel" />
+            </Border>
+
+            <!-- Hinweis: Erfolg / Fehler -->
+            <Border x:Name="InfoBanner" IsVisible="False" Padding="12" StrokeThickness="0">
+                <Label x:Name="InfoLabel" TextColor="White" />
+            </Border>
+
+            <ActivityIndicator x:Name="LoadingIndicator" Color="White" IsRunning="False" HeightRequest="30" />
+
+            <!-- ================= Bestellübersicht ================= -->
+            <VerticalStackLayout x:Name="OrdersSection" Spacing="15">
+
+                <Label x:Name="OrdersTotalLabel" TextColor="Gray" />
+
+                <!-- Aktive Bestellungen nach Tag und Gericht gruppiert (GET /canteen/orders).
+                     Stornierte Bestellungen werden nicht mitgezählt. -->
+                <Border Stroke="#555555" Padding="0">
+                    <VerticalStackLayout>
+                        <Grid ColumnDefinitions="*,160" BackgroundColor="#2E7D32">
+                            <Label Grid.Column="0" Text="Gericht" Style="{StaticResource HeaderCell}" />
+                            <Label Grid.Column="1" Text="Bestellungen" Style="{StaticResource HeaderCell}"
+                                   HorizontalTextAlignment="End" />
+                        </Grid>
+
+                        <CollectionView x:Name="SummaryTable" SelectionMode="None" IsGrouped="True">
+                            <CollectionView.EmptyView>
+                                <Label x:Name="SummaryEmptyLabel" Text="Keine Gerichte in dieser Woche."
+                                       TextColor="Gray" Padding="8,10" />
+                            </CollectionView.EmptyView>
+                            <CollectionView.GroupHeaderTemplate>
+                                <DataTemplate x:DataType="local:DayOrderGroup">
+                                    <Grid ColumnDefinitions="*,160" BackgroundColor="#1B3A1D">
+                                        <Label Grid.Column="0" Text="{Binding DayText}" FontAttributes="Bold"
+                                               Style="{StaticResource Cell}" />
+                                        <Label Grid.Column="1" Text="{Binding TotalText}" FontAttributes="Bold"
+                                               HorizontalTextAlignment="End" Style="{StaticResource Cell}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </CollectionView.GroupHeaderTemplate>
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="local:MealOrderSummary">
+                                    <Grid ColumnDefinitions="*,160">
+                                        <Label Grid.Column="0" Text="{Binding MealName}" Padding="24,6,8,6"
+                                               Style="{StaticResource Cell}" />
+                                        <Label Grid.Column="1" Text="{Binding Ordered}" FontSize="18"
+                                               FontAttributes="Bold" HorizontalTextAlignment="End"
+                                               Style="{StaticResource Cell}" />
+                                        <BoxView Grid.ColumnSpan="2" HeightRequest="1" Color="#333333"
+                                                 VerticalOptions="End" />
+                                    </Grid>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Button x:Name="RefreshButton" Text="Aktualisieren" Clicked="OnRefreshClicked"
+                        MaximumWidthRequest="650" HorizontalOptions="Fill" FontSize="16" />
+            </VerticalStackLayout>
+
+            <!-- ================= Speiseplan verwalten ================= -->
+            <VerticalStackLayout x:Name="MenuSection" Spacing="15" IsVisible="False">
+
+                <!-- Formular: neues Gericht / Gericht bearbeiten -->
+                <Border Style="{StaticResource SectionBox}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label x:Name="FormTitle" Text="Neues Gericht" FontSize="18" />
+
+                        <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto,Auto"
+                              RowSpacing="10">
+                            <Label Grid.Row="0" Text="Name" />
+                            <Entry Grid.Row="0" Grid.Column="1" x:Name="NameEntry"
+                                   Placeholder="z.B. Gemüselasagne" MaxLength="150" />
+
+                            <Label Grid.Row="1" Text="Wochentag" />
+                            <Picker Grid.Row="1" Grid.Column="1" x:Name="WeekdayPicker"
+                                    HorizontalOptions="Start" WidthRequest="260" />
+
+                            <Label Grid.Row="2" Text="Preis (€)" />
+                            <Entry Grid.Row="2" Grid.Column="1" x:Name="PriceEntry" Placeholder="z.B. 4,50"
+                                   Keyboard="Numeric" HorizontalOptions="Start" WidthRequest="140" />
+
+                            <Label Grid.Row="3" Text="Beschreibung" />
+                            <Entry Grid.Row="3" Grid.Column="1" x:Name="DescriptionEntry"
+                                   Placeholder="optional" />
+                        </Grid>
+
+                        <Label Text="Allergene (alle zutreffenden ankreuzen)" />
+                        <FlexLayout x:Name="AllergenBoxes" Wrap="Wrap" AlignItems="Center" />
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                            <Button Grid.Column="0" x:Name="SaveMealButton" Text="Gericht anlegen"
+                                    Clicked="OnSaveMealClicked" FontSize="16" />
+                            <Button Grid.Column="1" x:Name="CancelEditButton" Text="Abbrechen"
+                                    Clicked="OnCancelEditClicked" FontSize="16" IsVisible="False"
+                                    BackgroundColor="#444444" TextColor="White" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Gerichte der Woche (GET /menu) -->
+                <Border Stroke="#555555" Padding="0">
+                    <VerticalStackLayout>
+                        <Grid ColumnDefinitions="150,*,90,90,80,220" BackgroundColor="#2E7D32">
+                            <Label Grid.Column="0" Text="Tag" Style="{StaticResource HeaderCell}" />
+                            <Label Grid.Column="1" Text="Gericht" Style="{StaticResource HeaderCell}" />
+                            <Label Grid.Column="2" Text="Preis" Style="{StaticResource HeaderCell}" />
+                            <Label Grid.Column="3" Text="Allergene" Style="{StaticResource HeaderCell}" />
+                            <Label Grid.Column="4" Text="Bestellt" Style="{StaticResource HeaderCell}" />
+                            <Label Grid.Column="5" Text="" Style="{StaticResource HeaderCell}" />
+                        </Grid>
+
+                        <CollectionView x:Name="MealTable" SelectionMode="None">
+                            <CollectionView.EmptyView>
+                                <Label x:Name="MealEmptyLabel" Text="Keine Gerichte in dieser Woche."
+                                       TextColor="Gray" Padding="8,10" />
+                            </CollectionView.EmptyView>
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="local:CanteenMealRow">
+                                    <Grid ColumnDefinitions="150,*,90,90,80,220" Padding="0,2">
+                                        <Label Grid.Column="0" Text="{Binding DateText}" Style="{StaticResource Cell}" />
+                                        <VerticalStackLayout Grid.Column="1" Padding="8,4">
+                                            <Label Text="{Binding Meal.Name}" FontAttributes="Bold" />
+                                            <Label Text="{Binding Meal.Description}" TextColor="Gray" FontSize="13" />
+                                        </VerticalStackLayout>
+                                        <Label Grid.Column="2" Text="{Binding Meal.PriceText}"
+                                               Style="{StaticResource Cell}" />
+                                        <Label Grid.Column="3" Text="{Binding Meal.AllergensText}"
+                                               ToolTipProperties.Text="{Binding Meal.AllergensLongText}"
+                                               Style="{StaticResource Cell}" />
+                                        <Label Grid.Column="4" Text="{Binding Ordered}" Style="{StaticResource Cell}" />
+                                        <HorizontalStackLayout Grid.Column="5" Spacing="6" Padding="4">
+                                            <Button Text="Bearbeiten" Clicked="OnEditMealClicked" FontSize="14" />
+                                            <Button Text="Löschen" Clicked="OnDeleteMealClicked" FontSize="14"
+                                                    BackgroundColor="#8B1E1E" TextColor="White" />
+                                        </HorizontalStackLayout>
+                                        <BoxView Grid.ColumnSpan="6" HeightRequest="1" Color="#333333"
+                                                 VerticalOptions="End" />
+                                    </Grid>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- ================= Einstellungen ================= -->
+            <VerticalStackLayout x:Name="SettingsSection" Spacing="15" IsVisible="False">
+                <Border Style="{StaticResource SectionBox}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Bestellfrist" FontSize="18" />
+                        <Label Text="Bis zu diesem Zeitpunkt können Schüler/innen für die ausgewählte Woche bestellen. Danach kann mit dem Einkauf begonnen werden."
+                               TextColor="Gray" FontSize="13" />
+                        <FlexLayout Wrap="Wrap" AlignItems="Center">
+                            <Label Text="Datum" Margin="0,0,10,0" />
+                            <DatePicker x:Name="DeadlineDatePicker" WidthRequest="200" Margin="0,0,20,0" />
+                            <Label Text="Uhrzeit" Margin="0,0,10,0" />
+                            <TimePicker x:Name="DeadlineTimePicker" WidthRequest="100" />
+                        </FlexLayout>
+                        <Button x:Name="SaveDeadlineButton" Text="Bestellfrist speichern"
+                                Clicked="OnSaveDeadlineClicked" FontSize="16" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+
+            <Button x:Name="LogoutButton" Text="Abmelden" Clicked="OnLogoutClicked"
+                    Margin="0,10,0,0" MaximumWidthRequest="650" HorizontalOptions="Fill" FontSize="16" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

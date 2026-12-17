@@ -94,6 +94,8 @@ public static class ApiClient
     {
         Token = login.Token;
         Role = login.Role;
+        // Benutzer einer früheren Anmeldung verwerfen (sonst gilt z.B. noch die Kantinen-Rolle)
+        CurrentUser = null;
         ExpiresAt = DateTimeOffset.UtcNow.AddSeconds(login.ExpiresIn);
         Http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", login.Token);
 

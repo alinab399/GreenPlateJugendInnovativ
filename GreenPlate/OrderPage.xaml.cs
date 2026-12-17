@@ -31,7 +31,8 @@ public partial class OrderPage : ContentPage
 
         try
         {
-            var user = ApiClient.CurrentUser ?? await ApiClient.GetMeAsync();
+            // Rolle immer beim Backend prüfen (GET /me) statt einen gespeicherten Benutzer zu verwenden
+            var user = await ApiClient.GetMeAsync();
             if (user is null)
             {
                 await GoToLoginAsync("Your session has expired. Please log in again.");
@@ -152,6 +153,30 @@ public partial class OrderPage : ContentPage
         }
 
         await LoadAsync();
+    }
+
+    // Allergen-Info ein-/ausklappen (Liste wird beim ersten Öffnen geladen)
+    private async void OnAllergenInfoClicked(object? sender, EventArgs e)
+    {
+        bool show = !AllergenInfoSection.IsVisible;
+        AllergenInfoSection.IsVisible = show;
+        AllergenInfoButton.Text = show ? "ⓘ Allergen-Info ausblenden" : "ⓘ Allergen-Info anzeigen";
+
+        if (!show || AllergenTable.ItemsSource is List<Allergen> { Count: > 0 })
+            return;
+
+        try
+        {
+            AllergenTable.ItemsSource = await OrderService.GetAllergensAsync();
+        }
+        catch (SessionExpiredException ex)
+        {
+            await GoToLoginAsync(ex.Message);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        {
+            AllergenEmptyLabel.Text = $"Allergene konnten nicht geladen werden ({ex.Message}).";
+        }
     }
 
     private void ShowInfo(string text, bool success)

@@ -7,6 +7,7 @@ namespace GreenPlate;
 // Speiseplan und Bestellungen über das FastAPI-Backend.
 // Endpunkte (Backend routers/menu.py, orders.py, canteen.py):
 //   GET  /menu?start_date=&end_date=            -> Gerichte im Zeitraum
+//   GET  /menu/allergens                        -> alle Allergene mit Beschreibung
 //   POST /orders { meal_id }                    -> Bestellung (nur student)
 //   GET  /orders                                -> eigene Bestellungen (nur student)
 //   GET  /canteen/orders?start_date=&end_date=  -> Bestellzahlen pro Gericht (nur canteen)
@@ -35,6 +36,14 @@ public static class OrderService
         var response = await ApiClient.Http.GetAsync($"menu?start_date={start:yyyy-MM-dd}&end_date={end:yyyy-MM-dd}");
         await EnsureSuccessAsync(response);
         return await response.Content.ReadFromJsonAsync<List<Meal>>() ?? [];
+    }
+
+    // GET /menu/allergens – alle Allergene mit Beschreibung (für jede Rolle)
+    public static async Task<List<Allergen>> GetAllergensAsync()
+    {
+        var response = await ApiClient.Http.GetAsync("menu/allergens");
+        await EnsureSuccessAsync(response);
+        return await response.Content.ReadFromJsonAsync<List<Allergen>>() ?? [];
     }
 
     // GET /orders – eigene Bestellungen, mit Gericht-Daten ergänzt.
@@ -148,9 +157,14 @@ public sealed class Meal
     [JsonPropertyName("order_deadline")]
     public DateTime OrderDeadline { get; set; }
 
+    // Preis in Euro (optional)
+    [JsonPropertyName("price")]
+    public decimal? Price { get; set; }
+
     [JsonPropertyName("allergens")]
     public List<Allergen> Allergens { get; set; } = [];
 
+    public string PriceText => Price is { } p ? p.ToString("C", new System.Globalization.CultureInfo("de-AT")) : "–";
     public bool IsDeadlinePassed => DateTime.Now >= OrderDeadline;
     public string DeadlineText => OrderDeadline.ToString("ddd dd.MM. HH:mm");
     public string AllergensText => Allergens.Count == 0 ? "–" : string.Join(", ", Allergens.Select(a => a.Code));
@@ -167,6 +181,11 @@ public sealed class Allergen
 
     [JsonPropertyName("name")]
     public string Name { get; set; } = "";
+
+    [JsonPropertyName("description")]
+    public string? Description { get; set; }
+
+    public string Title => $"{Code} – {Name}";
 }
 
 // Antwort von POST/GET /orders (OrderResponse)
