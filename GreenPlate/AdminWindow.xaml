@@ -3,11 +3,75 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Class="GreenPlate.AdminWindow"
-             Title="AdminWindow">
-    <VerticalStackLayout>
+    Title="Admin Dashboard"
+    BackgroundColor="Black">
+    
+    <!--Claude Prompt: Erstelle mir ein Admin-Dashboard-->
+    <ContentPage.Resources>
+        <x:Double x:Key="PageFontSize">16</x:Double>
+
+        
+        <Style TargetType="Label">
+            <Setter Property="TextColor" Value="White" />
+        </Style>
+    </ContentPage.Resources>
+
+    <VerticalStackLayout
+        Padding="30,0"
+        Spacing="25">
+
         <Label 
-            Text="Admin Window"
+            Text="Admin Dashboard"
+            Margin="0,20,0,0"
+            FontSize="{StaticResource PageFontSize}"
             VerticalOptions="Center" 
-            HorizontalOptions="Center" />
+            HorizontalOptions="Center" 
+        />
+
+        <Label 
+            x:Name="ErgebnisLabel" Text="Nothing selected"
+            Margin="0,10,0,0"
+            FontSize="{StaticResource PageFontSize}"
+            VerticalOptions="Center" 
+            HorizontalOptions="Center"
+        />
+
+        <Button 
+            Text="Fetching data from Backend"
+            x:Name="BackendButton"
+            Margin="10"
+            MaximumWidthRequest="500"
+        />
+
+        <ListView 
+            BackgroundColor="Blue"
+            Margin="10"
+            HeightRequest="250"
+            MaximumWidthRequest="800"
+            HorizontalOptions="Fill"
+            SeparatorColor="#555555"
+            SelectionMode="Single"
+            RowHeight="50"
+            x:Name="ListViewPeople"
+        >
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <ViewCell>
+                        <VerticalStackLayout Padding="10,5" Spacing="2">
+                            <Label Text="{Binding CompanyName}"
+                                FontAttributes="Bold" />
+
+                            <Label Text="{Binding Email}"
+                               FontSize="12"
+                               TextColor="LightGray" />
+
+                            <Label Text="{Binding Status}"
+                               FontSize="12"
+                               TextColor="LightGreen" />
+                        </VerticalStackLayout>
+                    </ViewCell>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
     </VerticalStackLayout>
 </ContentPage>
