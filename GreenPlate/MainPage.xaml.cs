@@ -61,6 +61,14 @@ public partial class MainPage : ContentPage
                 return;
             }
 
+            // Kantinen-Anfrage wurde noch nicht bestätigt
+            if (response.StatusCode == HttpStatusCode.Forbidden)
+            {
+                await DisplayAlertAsync("Noch nicht bestätigt",
+                    "Deine Anfrage für ein Kantinen-Konto wurde noch nicht bestätigt.", "Ok");
+                return;
+            }
+
             if (!response.IsSuccessStatusCode)
             {
                 await DisplayAlertAsync("Failure", $"Server error ({(int)response.StatusCode})", "Ok");
@@ -90,9 +98,14 @@ public partial class MainPage : ContentPage
         }
     }
 
-    // Schüler/innen sehen direkt den Speiseplan, alle anderen die Startseite.
-    private static string StartPageFor(string role) =>
-        role == "student" ? nameof(OrderPage) : nameof(NewPage1);
+    // Schüler/innen sehen direkt den Speiseplan, die Kantine ihr Dashboard,
+    // alle anderen die Startseite.
+    private static string StartPageFor(string role) => role switch
+    {
+        "student" => nameof(OrderPage),
+        "canteen" => nameof(CanteenDashboardPage),
+        _ => nameof(NewPage1),
+    };
 
     private async void OnRegisterClicked(object? sender, EventArgs e)
     {

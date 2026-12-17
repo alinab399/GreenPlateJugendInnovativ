@@ -43,8 +43,9 @@ public static class ApiClient
     public static Task<HttpResponseMessage> LoginAsync(string email, string password) =>
         Http.PostAsJsonAsync("login", new { email = email.Trim(), password });
 
-    public static Task<HttpResponseMessage> RegisterAsync(string email, string password) =>
-        Http.PostAsJsonAsync("register", new { email = email.Trim(), password });
+    // role: "student" oder "canteen"
+    public static Task<HttpResponseMessage> RegisterAsync(string email, string password, string role) =>
+        Http.PostAsJsonAsync("register", new { email = email.Trim(), password, role });
 
     // GET /me -> { email, role }. Gibt null zurück, wenn die Session ungültig ist (401).
     public static async Task<UserInfo?> GetMeAsync()
@@ -93,6 +94,8 @@ public static class ApiClient
     {
         Token = login.Token;
         Role = login.Role;
+        // Benutzer einer früheren Anmeldung verwerfen (sonst gilt z.B. noch die Kantinen-Rolle)
+        CurrentUser = null;
         ExpiresAt = DateTimeOffset.UtcNow.AddSeconds(login.ExpiresIn);
         Http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", login.Token);
 

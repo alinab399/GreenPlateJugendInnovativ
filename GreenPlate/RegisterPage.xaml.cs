@@ -27,6 +27,7 @@ public partial class RegisterPage : ContentPage
         string email = EmailEntry.Text?.Trim() ?? "";
         string password = PasswordEntry.Text ?? "";
         string confirm = ConfirmPasswordEntry.Text ?? "";
+        string role = CanteenRadio.IsChecked ? "canteen" : "student";
 
         if (!IsValidEmail(email))
         {
@@ -51,7 +52,7 @@ public partial class RegisterPage : ContentPage
 
         try
         {
-            var response = await ApiClient.RegisterAsync(email, password);
+            var response = await ApiClient.RegisterAsync(email, password, role);
 
             if (response.StatusCode == HttpStatusCode.Conflict)
             {
@@ -63,6 +64,15 @@ public partial class RegisterPage : ContentPage
             {
                 string? detail = await ApiClient.ReadErrorAsync(response);
                 await DisplayAlertAsync("Failure", detail ?? $"Server error ({(int)response.StatusCode})", "Ok");
+                return;
+            }
+
+            // Kantine: Backend speichert nur eine Anfrage (202), Konto muss erst bestätigt werden
+            if (response.StatusCode == HttpStatusCode.Accepted)
+            {
+                await DisplayAlertAsync("Anfrage gesendet",
+                    "Deine Anfrage für ein Kantinen-Konto wurde gesendet. Du kannst dich anmelden, sobald sie bestätigt wurde.", "Ok");
+                await Shell.Current.GoToAsync("..");
                 return;
             }
 

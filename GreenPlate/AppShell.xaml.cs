@@ -10,6 +10,6 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(nameof(NewPage1), typeof(NewPage1));
         Routing.RegisterRoute(nameof(RegisterPage), typeof(RegisterPage));
         Routing.RegisterRoute(nameof(OrderPage), typeof(OrderPage));
-        Routing.RegisterRoute(nameof(KitchenPage), typeof(KitchenPage));
+        Routing.RegisterRoute(nameof(CanteenDashboardPage), typeof(CanteenDashboardPage));
     }
 }

@@ -70,6 +70,25 @@
                        MaximumWidthRequest="800" HorizontalOptions="Fill"
                        FontSize="13"/>
 
+                <Label Text="Rolle" Margin="10"
+                       MaximumWidthRequest="800" HorizontalOptions="Fill"
+                       FontSize="{StaticResource PageFontSize}"/>
+                <HorizontalStackLayout Margin="5" Spacing="20"
+                                       MaximumWidthRequest="800" HorizontalOptions="Fill"
+                                       RadioButtonGroup.GroupName="RoleGroup">
+                    <RadioButton x:Name="StudentRadio"
+                                 Content="Schüler/Student"
+                                 Value="student"
+                                 IsChecked="True"
+                                 TextColor="White"
+                                 FontSize="{StaticResource PageFontSize}"/>
+                    <RadioButton x:Name="CanteenRadio"
+                                 Content="Kantine"
+                                 Value="canteen"
+                                 TextColor="White"
+                                 FontSize="{StaticResource PageFontSize}"/>
+                </HorizontalStackLayout>
+
                 <Button x:Name="RegisterButton"
                         Text="Registrieren"
                         Clicked="OnRegisterClicked"
