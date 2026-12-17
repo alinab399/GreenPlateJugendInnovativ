@@ -8,12 +8,7 @@
 
     <ShellContent
         Title="Home"
-<<<<<<< HEAD
         ContentTemplate="{DataTemplate local:AdminWindow}" 
     Route="MainPage" /> 
-=======
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
->>>>>>> refs/remotes/origin/main
 
 </Shell>
