@@ -9,7 +9,8 @@ namespace GreenPlate;
 //   GET  /menu?start_date=&end_date=            -> Gerichte im Zeitraum
 //   GET  /menu/allergens                        -> alle Allergene mit Beschreibung
 //   POST /orders { meal_id }                    -> Bestellung (nur student)
-//   GET  /orders                                -> eigene Bestellungen (nur student)
+//   GET  /orders                                -> eigene Bestellungen inkl. Gericht (nur student)
+//   PATCH /orders/{id}/cancel                   -> Bestellung stornieren (bis zur Bestellfrist)
 //   GET  /canteen/orders?start_date=&end_date=  -> Bestellzahlen pro Gericht (nur canteen)
 public static class OrderService
 {
@@ -46,24 +47,65 @@ public static class OrderService
         return await response.Content.ReadFromJsonAsync<List<Allergen>>() ?? [];
     }
 
-    // GET /orders – eigene Bestellungen, mit Gericht-Daten ergänzt.
-    // Das Backend liefert nur die meal_id, daher wird der Speiseplan dazu geladen.
+    // GET /orders – eigene Bestellungen (aktive und vergangene) mit Gericht-Daten,
+    // chronologisch nach Essenstag sortiert (neueste zuerst).
     public static async Task<List<Order>> GetMyOrdersAsync()
     {
         var response = await ApiClient.Http.GetAsync("orders");
         await EnsureSuccessAsync(response);
         var orders = await response.Content.ReadFromJsonAsync<List<Order>>() ?? [];
 
-        if (orders.Count > 0)
+        // Fallback für ältere Backends, die das Gericht nicht mitliefern
+        if (orders.Any(o => o.Meal is null))
         {
             var days = GetOrderableDays();
             var meals = await GetMenuAsync(DateOnly.FromDateTime(DateTime.Today).AddDays(-60), days[^1]);
             var byId = meals.ToDictionary(m => m.Id);
-            foreach (var order in orders)
+            foreach (var order in orders.Where(o => o.Meal is null))
                 order.Meal = byId.GetValueOrDefault(order.MealId);
         }
 
-        return orders;
+        return orders
+            .OrderByDescending(o => o.Meal?.Date ?? DateOnly.MinValue)
+            .ThenByDescending(o => o.OrderDate)
+            .ToList();
+    }
+
+    // PATCH /orders/{id}/cancel – nur bis zur Bestellfrist des Gerichts.
+    // Stornierte Bestellungen zählt die Küche nicht mehr (GET /canteen/orders).
+    public static async Task<OrderResult> CancelOrderAsync(Order order)
+    {
+        if (!order.IsActive)
+            return OrderResult.Fail("Diese Bestellung ist bereits storniert.");
+
+        if (order.Meal?.IsDeadlinePassed == true)
+            return OrderResult.Fail("Die Frist ist abgelaufen – die Bestellung kann nicht mehr storniert werden.");
+
+        var response = await ApiClient.Http.PatchAsync($"orders/{order.Id}/cancel", null);
+
+        if (response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Conflict or HttpStatusCode.Forbidden)
+        {
+            var detail = await ApiClient.ReadErrorAsync(response);
+            return OrderResult.Fail(detail switch
+            {
+                "Order not found" => "Diese Bestellung gibt es nicht.",
+                "Order deadline has expired" =>
+                    "Die Frist ist abgelaufen – die Bestellung kann nicht mehr storniert werden.",
+                "Order already cancelled" => "Diese Bestellung ist bereits storniert.",
+                "Access denied" => "Nur Schüler/innen können Bestellungen stornieren.",
+                _ => detail ?? $"Stornierung fehlgeschlagen ({(int)response.StatusCode}).",
+            });
+        }
+
+        await EnsureSuccessAsync(response);
+
+        var cancelled = await response.Content.ReadFromJsonAsync<Order>();
+        if (cancelled is null)
+            return OrderResult.Fail("Ungültige Antwort vom Server.");
+
+        cancelled.Meal ??= order.Meal;
+        OrdersChanged?.Invoke(null, EventArgs.Empty);
+        return OrderResult.Ok(cancelled);
     }
 
     // POST /orders
@@ -204,19 +246,36 @@ public sealed class Order
     [JsonPropertyName("status")]
     public string Status { get; set; } = "";
 
-    // Wird im Frontend aus GET /menu ergänzt
-    [JsonIgnore]
+    // Gericht der Bestellung (liefert das Backend mit, sonst aus GET /menu ergänzt)
+    [JsonPropertyName("meal")]
     public Meal? Meal { get; set; }
 
     public bool IsActive => Status == "ordered";
+    public bool IsCancelled => Status == "cancelled";
+
+    // Essenstag liegt heute oder in der Zukunft
+    public bool IsUpcoming => Meal is not null && Meal.Date >= DateOnly.FromDateTime(DateTime.Today);
+
+    // Stornieren nur bei aktiven, zukünftigen Bestellungen bis zur Bestellfrist der Kantine
+    public bool ShowCancel => IsActive && IsUpcoming;
+    public bool CanCancel => ShowCancel && !Meal!.IsDeadlinePassed;
+    public string CancelText => CanCancel ? "Stornieren" : "Frist abgelaufen";
+    public string CancelHint => Meal is null ? "" : $"Stornieren bis {Meal.OrderDeadline:ddd dd.MM. HH:mm} Uhr";
+
     public string MealName => Meal?.Name ?? $"Gericht #{MealId}";
     public string MealDateText => Meal?.Date.ToString("ddd, dd.MM.yyyy") ?? "–";
-    public string OrderedAtText => OrderDate.ToString("dd.MM.yyyy HH:mm:ss");
+    public string OrderedAtText => OrderDate.ToString("dd.MM.yyyy HH:mm");
     public string StatusText => Status switch
     {
-        "ordered" => "bestellt",
-        "cancelled" => "storniert",
+        "ordered" => "Bestellt",
+        "cancelled" => "Storniert",
         _ => Status,
+    };
+    public Color StatusColor => Status switch
+    {
+        "ordered" when IsUpcoming => Color.FromArgb("#4CAF50"),
+        "cancelled" => Color.FromArgb("#E57373"),
+        _ => Colors.Gray,
     };
 }
 

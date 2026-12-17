@@ -134,13 +134,16 @@
 
             <!-- Tabelle: eigene Bestellungen (GET /orders) -->
             <Label Text="Meine Bestellungen" FontSize="18" Margin="0,10,0,0" />
+            <Label Text="Alle aktiven und vergangenen Bestellungen, neueste zuerst. Stornieren ist bis zur Bestellfrist der Kantine möglich."
+                   TextColor="Gray" FontSize="13" />
             <Border Stroke="#555555" Padding="0">
                 <VerticalStackLayout>
-                    <Grid ColumnDefinitions="160,*,170,100" BackgroundColor="#2E7D32">
+                    <Grid ColumnDefinitions="140,*,140,100,190" BackgroundColor="#2E7D32">
                         <Label Grid.Column="0" Text="Tag" Style="{StaticResource HeaderCell}" />
                         <Label Grid.Column="1" Text="Gericht" Style="{StaticResource HeaderCell}" />
                         <Label Grid.Column="2" Text="Bestellt am" Style="{StaticResource HeaderCell}" />
                         <Label Grid.Column="3" Text="Status" Style="{StaticResource HeaderCell}" />
+                        <Label Grid.Column="4" Text="" Style="{StaticResource HeaderCell}" />
                     </Grid>
 
                     <CollectionView x:Name="MyOrdersTable" SelectionMode="None">
@@ -149,12 +152,22 @@
                         </CollectionView.EmptyView>
                         <CollectionView.ItemTemplate>
                             <DataTemplate x:DataType="local:Order">
-                                <Grid ColumnDefinitions="160,*,170,100">
+                                <Grid ColumnDefinitions="140,*,140,100,190" Padding="0,2">
                                     <Label Grid.Column="0" Text="{Binding MealDateText}" Style="{StaticResource Cell}" />
                                     <Label Grid.Column="1" Text="{Binding MealName}" Style="{StaticResource Cell}" />
                                     <Label Grid.Column="2" Text="{Binding OrderedAtText}" Style="{StaticResource Cell}" />
-                                    <Label Grid.Column="3" Text="{Binding StatusText}" Style="{StaticResource Cell}" />
-                                    <BoxView Grid.ColumnSpan="4" HeightRequest="1" Color="#333333"
+                                    <Label Grid.Column="3" Text="{Binding StatusText}" TextColor="{Binding StatusColor}"
+                                           FontAttributes="Bold" Style="{StaticResource Cell}" />
+                                    <VerticalStackLayout Grid.Column="4" Padding="4" IsVisible="{Binding ShowCancel}"
+                                                         VerticalOptions="Center">
+                                        <Button Text="{Binding CancelText}"
+                                                IsEnabled="{Binding CanCancel}"
+                                                Clicked="OnCancelOrderClicked"
+                                                FontSize="14" />
+                                        <Label Text="{Binding CancelHint}" TextColor="Gray" FontSize="12"
+                                               HorizontalTextAlignment="Center" />
+                                    </VerticalStackLayout>
+                                    <BoxView Grid.ColumnSpan="5" HeightRequest="1" Color="#333333"
                                              VerticalOptions="End" />
                                 </Grid>
                             </DataTemplate>

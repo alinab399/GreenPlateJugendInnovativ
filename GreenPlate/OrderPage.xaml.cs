@@ -155,6 +155,46 @@ public partial class OrderPage : ContentPage
         await LoadAsync();
     }
 
+    // Bestellung stornieren (PATCH /orders/{id}/cancel)
+    private async void OnCancelOrderClicked(object? sender, EventArgs e)
+    {
+        if (sender is not Button { BindingContext: Order order } button)
+            return;
+
+        bool confirm = await DisplayAlertAsync(
+            "Bestellung stornieren",
+            $"Möchtest du „{order.MealName}“ für {order.MealDateText} wirklich stornieren?",
+            "Stornieren", "Abbrechen");
+        if (!confirm)
+            return;
+
+        button.IsEnabled = false;
+        InfoBanner.IsVisible = false;
+
+        try
+        {
+            var result = await OrderService.CancelOrderAsync(order);
+
+            if (result.Success)
+                ShowInfo($"✔ „{order.MealName}“ für {order.MealDateText} wurde storniert. " +
+                         "Die Küche plant dieses Essen nicht mehr ein.", success: true);
+            else
+                ShowInfo(result.Error ?? "Stornierung fehlgeschlagen.", success: false);
+        }
+        catch (SessionExpiredException ex)
+        {
+            await GoToLoginAsync(ex.Message);
+            return;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        {
+            ShowInfo($"Stornierung fehlgeschlagen: {ex.Message}", success: false);
+        }
+
+        // Status in der Übersicht aktualisieren ("Storniert")
+        await LoadAsync();
+    }
+
     // Allergen-Info ein-/ausklappen (Liste wird beim ersten Öffnen geladen)
     private async void OnAllergenInfoClicked(object? sender, EventArgs e)
     {
