@@ -61,6 +61,14 @@ public partial class MainPage : ContentPage
                 return;
             }
 
+            // Kantinen-Anfrage wurde noch nicht bestätigt
+            if (response.StatusCode == HttpStatusCode.Forbidden)
+            {
+                await DisplayAlertAsync("Noch nicht bestätigt",
+                    "Deine Anfrage für ein Kantinen-Konto wurde noch nicht bestätigt.", "Ok");
+                return;
+            }
+
             if (!response.IsSuccessStatusCode)
             {
                 await DisplayAlertAsync("Failure", $"Server error ({(int)response.StatusCode})", "Ok");
